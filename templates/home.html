@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PHYSIOGNOMY WITH ARTIFICIAL INTELLIGENCE</title>
+    <link rel="stylesheet" href="/static/css/homestyle.css">
+</head>
+<body>
+    <div id="loading">
+        <div class="spinner"></div>
+    </div>
+
+    <h1>PHYSIOGNOMY WITH ARTIFICIAL INTELLIGENCE DEMO</h1>
+    <form action="/predict/" method="post" enctype="multipart/form-data">
+        <label for="file">Upload your face image：</label>
+        <input type="file" id="file" name="file" accept="image/*" required>
+        <button type="submit">Submit</button>
+    </form>
+    <script src="/static/js/homescript.js"></script>
+</body>
+</html>

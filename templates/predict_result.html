@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prediction Results</title>
+    <link rel="stylesheet" href="/static/css/homestyle.css">
+</head>
+<body>
+  
+    <h1>Face Feature Analysis</h1>
+    <p><strong>{{ faceshape_result }}</strong></p>
+    <p><strong>{{ lipshape_result }}</strong></p>
+    <p><strong>{{ noseshape_result }}</strong></p>
+    <p><strong>{{ foreheadshape_result }}</strong></p>
+    <p><strong>{{ eyesshape_result }}</strong></p>
+
+    <h2>Result:</h2>
+    <p>{{ gemini_prediction | safe }}</p> 
+    <a href="/home">
+        <button style="padding: 10px 20px; background-color: #8b0000; color: white; border: none; cursor: pointer;">
+            Go to Home
+        </button>
+    </a>
+    <script src="/static/js/homescript.js"></script>
+</body>
+</html>
