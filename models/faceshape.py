@@ -6,7 +6,7 @@ label_map = {0: 'Mặt trái tim', 1: 'Mặt thuôn dài', 2: 'Mặt bầu dục
 
 def predict_faceshape(image_path):
     model = torch.load(
-        "D:/FULearning/Summer25/DAT301m/Project/Test/Tx/faceshape_efficentnet_B4.pth",
+        "models/faceshape_efficentnet_B4.pth",
         map_location='cpu',
         weights_only=False
     )
