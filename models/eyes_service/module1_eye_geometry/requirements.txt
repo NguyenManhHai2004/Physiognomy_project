@@ -1,0 +1,45 @@
+# Module 1: Eye Geometry Analysis - Requirements
+
+# Core dependencies
+mediapipe>=0.10.0,<0.11.0        # Face mesh landmark detection
+opencv-python>=4.8.0,<5.0.0      # Computer vision operations
+numpy>=1.21.0,<2.0.0              # Numerical computations
+scipy>=1.9.0,<2.0.0               # Scientific computing (ellipse fitting)
+
+# Configuration and data handling
+PyYAML>=6.0,<7.0                  # YAML configuration files
+pydantic>=2.0.0,<3.0.0            # Data validation
+dataclasses-json>=0.5.0,<1.0.0    # JSON serialization
+
+# Visualization and debugging
+matplotlib>=3.5.0,<4.0.0          # Plotting and visualization
+seaborn>=0.11.0,<1.0.0            # Statistical visualization
+plotly>=5.0.0,<6.0.0              # Interactive visualizations
+
+# Testing and development
+pytest>=7.0.0,<8.0.0              # Unit testing
+pytest-cov>=4.0.0,<5.0.0          # Coverage testing
+pytest-mock>=3.10.0,<4.0.0        # Mocking for tests
+black>=22.0.0,<24.0.0             # Code formatting
+flake8>=5.0.0,<7.0.0              # Linting
+mypy>=1.0.0,<2.0.0                # Type checking
+
+# Performance and optimization
+numba>=0.56.0,<1.0.0              # JIT compilation (optional)
+cython>=0.29.0,<1.0.0             # C extensions (optional)
+
+# Logging and monitoring
+structlog>=22.0.0,<24.0.0         # Structured logging
+tqdm>=4.64.0,<5.0.0               # Progress bars
+
+# Optional dependencies for enhanced functionality
+# Uncomment as needed:
+
+# scikit-image>=0.19.0,<1.0.0     # Advanced image processing
+# pillow>=9.0.0,<11.0.0           # Image I/O and manipulation
+# imageio>=2.22.0,<3.0.0          # Image/video I/O
+# scikit-learn>=1.1.0,<2.0.0      # Machine learning utilities
+
+# For GPU acceleration (optional):
+# opencv-contrib-python>=4.8.0,<5.0.0  # OpenCV with CUDA support
+# cupy>=11.0.0,<13.0.0                  # GPU-accelerated NumPy
