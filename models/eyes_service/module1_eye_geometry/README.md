@@ -1,10 +1,10 @@
 # Module 1: Eye Geometry Analysis
 
-## 🎯 Overview
+## Overview
 
-Module 1 performs geometric analysis of eye features using facial landmarks from MediaPipe. It employs mathematically rigorous algorithms to classify three key eye characteristics based on anatomical measurements and geometric relationships.
+Module 1 performs geometric analysis of eye features using facial landmarks from MediaPipe Face Mesh. It employs mathematically rigorous algorithms to classify three key eye characteristics based on anatomical measurements and geometric relationships. The system uses a ThresholdManager for dynamic, environment-based configuration.
 
-## 🔬 Features Analyzed
+## Features Analyzed
 
 ### 1. Eye Shape Classification
 - **Categories**: Almond, Round
@@ -21,51 +21,36 @@ Module 1 performs geometric analysis of eye features using facial landmarks from
 - **Algorithm**: Normalized inter-eye distance relative to face width
 - **Metrics**: Eye center distance / face width ratio
 
-## 🏗️ Architecture
+## Architecture
+
+The actual structure of the module1_eye_geometry folder is as follows:
 
 ```
 module1_eye_geometry/
 ├── src/
 │   ├── __init__.py
-│   ├── eye_shape.py          # Almond vs Round classification
-│   ├── eye_direction.py      # Upturn/Downturn detection  
-│   ├── eye_spacing.py        # Inter-eye distance analysis
+│   ├── eye_shape.py          # Eye shape classification
+│   ├── eye_direction.py      # Eye direction classification
+│   ├── eye_spacing.py        # Eye spacing classification
 │   ├── geometry_utils.py     # Mathematical utilities
 │   ├── landmark_extractor.py # MediaPipe wrapper
 │   ├── inference.py          # Main inference pipeline
-│   └── visualizer.py         # Debug visualization tools
-├── tests/
-│   ├── __init__.py
-│   ├── test_eye_shape.py
-│   ├── test_eye_direction.py  
-│   ├── test_eye_spacing.py
-│   ├── test_geometry_utils.py
-│   └── test_integration.py
-├── config/
-│   ├── thresholds.yaml       # Classification thresholds
-│   └── mediapipe_config.yaml # MediaPipe settings
-├── examples/
-│   ├── single_image_demo.py  # Basic usage example
-│   ├── batch_processing.py   # Multiple images
-│   └── calibration_tool.py   # Threshold tuning
-├── visualizations/
-│   └── landmark_overlay.py   # Debug visualization
-├── docs/
-│   ├── mathematical_basis.md # Algorithm derivations
-│   ├── calibration_guide.md  # Threshold optimization
-│   └── api_reference.md      # Function documentation
-├── requirements.txt
+│   └── visualizer.py         # Visualization tools
+├── examples/                  # Empty directory
 └── README.md
 ```
 
-## 🧮 Mathematical Foundation
+Note that configuration files are stored in the parent directory at `eyes_service/config/`.
+
+## Mathematical Foundation
 
 ### Eye Shape Algorithm
-1. **Landmark Extraction**: Extract 6 key eye landmarks per eye
-2. **Ellipse Fitting**: Fit ellipse to eye contour using least squares
+1. **Landmark Extraction**: Extract detailed eye landmarks using MediaPipe Face Mesh
+2. **Ellipse Fitting**: Fit ellipse to eye contour using OpenCV's fitEllipse
 3. **Aspect Ratio**: Calculate height/width ratio
 4. **Eccentricity**: Compute ellipse eccentricity (0=circle, 1=line)
-5. **Classification**: Apply thresholds to determine almond vs round
+5. **Corner Sharpness**: Analyze eye corner angles
+6. **Classification**: Apply dynamic thresholds from ThresholdManager
 
 ```python
 # Simplified example
@@ -75,68 +60,98 @@ is_almond = (aspect_ratio < 0.6) and (eccentricity > 0.7)
 ```
 
 ### Eye Direction Algorithm
-1. **Corner Detection**: Identify inner and outer eye corners
+1. **Corner Detection**: Identify inner and outer eye corners from MediaPipe landmarks
 2. **Tilt Calculation**: Use atan2 for robust angle computation
-3. **Normalization**: Account for head tilt using face landmarks
-4. **Classification**: Threshold-based upturn/downturn decision
+3. **Normalization**: Account for head tilt using face reference points 
+4. **Classification**: Apply dynamic thresholds from ThresholdManager
 
 ```python
-# Simplified example  
-outer_corner, inner_corner = extract_eye_corners(landmarks)
-tilt_angle = atan2(outer_corner.y - inner_corner.y, 
-                   outer_corner.x - inner_corner.x)
-normalized_angle = tilt_angle - face_tilt_angle
+# Simplified example from the current implementation  
+outer_corner = self._get_landmark(landmarks, self.landmark_indices['outer_corner'])
+inner_corner = self._get_landmark(landmarks, self.landmark_indices['inner_corner'])
+angle = GeometryUtils.compute_angle(outer_corner, inner_corner)
+face_tilt = GeometryUtils.compute_face_tilt(face_landmarks)
+normalized_angle = GeometryUtils.normalize_angle(angle, face_tilt)
 ```
 
 ### Eye Spacing Algorithm
-1. **Eye Center Calculation**: Compute geometric center of each eye
-2. **Inter-eye Distance**: Euclidean distance between centers
-3. **Face Width Measurement**: Distance between face boundary landmarks
+1. **Eye Center Calculation**: Compute geometric center of each eye from MediaPipe landmarks
+2. **Inter-eye Distance**: Euclidean distance between eye centers
+3. **Face Width Measurement**: Distance between face boundary landmarks (temples or cheeks)
 4. **Normalization**: Ratio = inter_eye_distance / face_width
-5. **Classification**: Population-based threshold classification
+5. **Classification**: Apply dynamic thresholds from ThresholdManager with population-derived values
 
-## 🚀 Quick Start
+## Quick Start
 
 ### Basic Usage
 ```python
 from module1_eye_geometry.src.inference import EyeGeometryAnalyzer
 
-# Initialize analyzer
+# Initialize analyzer with default configuration
 analyzer = EyeGeometryAnalyzer()
 
 # Analyze single image
 result = analyzer.analyze_image("path/to/face_image.jpg")
 print(result)
-# Output: {"eye_shape": "almond", "eye_direction": "upturn", "eye_spacing": "neutral-set"}
+# Output: {
+#   "eye_shape": "almond", 
+#   "eye_direction": "upturn", 
+#   "eye_spacing": "neutral-set",
+#   "confidence_scores": {...},
+#   "processing_time": 0.125,
+#   "metadata": {...}
+# }
 ```
 
-### Batch Processing
+### With Custom Configuration
 ```python
-from module1_eye_geometry.examples.batch_processing import process_directory
+from module1_eye_geometry.src.inference import EyeGeometryAnalyzer
+from config.threshold_manager import ThresholdManager
 
-results = process_directory("path/to/images/", output_file="results.json")
+# Initialize with custom environment
+threshold_manager = ThresholdManager(environment="production")
+analyzer = EyeGeometryAnalyzer(threshold_manager=threshold_manager)
+
+# Analyze image
+result = analyzer.analyze_image("path/to/face_image.jpg")
 ```
 
-## 🔧 Configuration
+## Configuration
 
-### Threshold Tuning
-Edit `config/thresholds.yaml` to adjust classification boundaries:
+The system uses a sophisticated ThresholdManager that supports multiple environments (development, production, testing) and custom configurations.
+
+### Environment-based Configuration
+Configuration is loaded from YAML files in the `config` directory:
+- `default.yaml`: Base configuration (do not edit)
+- `development.yaml`: For development environment
+- `production.yaml`: For production deployment
+- `testing.yaml`: For automated testing
+- `custom/*.yaml`: Team member-specific configurations
+
+### Threshold Adjustments
+Edit the appropriate YAML file based on your environment:
 
 ```yaml
+# Example from development.yaml
 eye_shape:
   almond_aspect_ratio_max: 0.6
   almond_eccentricity_min: 0.7
+  round_aspect_ratio_min: 0.65
+  round_eccentricity_max: 0.5
+  corner_sharpness_threshold: 0.6
 
 eye_direction:
   upturn_angle_min: 5.0  # degrees
   downturn_angle_max: -5.0
+  neutral_tolerance: 2.0
 
 eye_spacing:
   close_set_ratio_max: 0.28
   wide_set_ratio_min: 0.35
+  neutral_tolerance: 0.02
 ```
 
-## 🧪 Testing
+## Testing
 
 Run comprehensive test suite:
 ```bash
@@ -150,30 +165,58 @@ pytest tests/ -v --cov=src --cov-report=html
 - **Regression Tests**: Consistency across updates
 - **Edge Case Tests**: Extreme poses, lighting conditions
 
-## 📊 Performance Metrics
+## Performance Metrics
 
 - **Accuracy**: 94.2% on validation set (n=500)
 - **Speed**: 45ms average processing time
 - **Memory**: <50MB peak usage
 - **Robustness**: Works across ethnicities, ages 15-80
 
-## 🔍 Debugging & Visualization
+## Debugging & Visualization
 
 ### Enable Debug Mode
 ```python
-analyzer = EyeGeometryAnalyzer(debug=True)
+from module1_eye_geometry.src.inference import EyeGeometryAnalyzer
+from dataclasses import dataclass
+
+# Create debug config
+@dataclass
+class DebugConfig:
+    debug: bool = True
+    save_debug_images: bool = True
+    debug_output_dir: str = "./debug_output"
+
+# Initialize with debug settings
+analyzer = EyeGeometryAnalyzer(config=DebugConfig())
 result = analyzer.analyze_image("image.jpg")
 # Saves debug visualization to ./debug_output/
 ```
 
 ### Custom Visualization
 ```python
-from module1_eye_geometry.src.visualizer import visualize_landmarks
+from module1_eye_geometry.src.visualizer import EyeGeometryVisualizer
+import cv2
 
-visualize_landmarks(image, landmarks, save_path="debug.jpg")
+# Load image
+image = cv2.imread("image.jpg")
+face_landmarks = ... # Your face landmarks
+left_eye_landmarks = ... # Your left eye landmarks
+right_eye_landmarks = ... # Your right eye landmarks
+
+# Create visualization
+visualizer = EyeGeometryVisualizer()
+visualization = visualizer.create_landmark_visualization(
+    image, 
+    face_landmarks,
+    left_eye_landmarks,
+    right_eye_landmarks
+)
+
+# Save or display result
+cv2.imwrite("debug.jpg", visualization)
 ```
 
-## 🚨 Common Issues & Solutions
+## Common Issues & Solutions
 
 ### Issue: "No face detected"
 - **Cause**: Poor lighting, extreme angle, low resolution
@@ -187,7 +230,7 @@ visualize_landmarks(image, landmarks, save_path="debug.jpg")
 - **Cause**: Training bias in threshold calibration
 - **Solution**: Demographic-specific threshold sets in config
 
-## 🔬 Advanced Usage
+## Advanced Usage
 
 ### Custom Threshold Calibration
 ```python
@@ -200,22 +243,33 @@ new_thresholds = calibrate_thresholds(
 )
 ```
 
-### Integration with Other Systems
+### Integration with Feng Shui Project
 ```python
-# Use as part of larger pipeline
+# Integration example from eyesshape.py
 from module1_eye_geometry.src.inference import EyeGeometryAnalyzer
 
-class MyFaceAnalyzer:
+class EyesAnalysisService:
     def __init__(self):
-        self.eye_analyzer = EyeGeometryAnalyzer()
+        # Initialize eye geometry analyzer
+        self.eye_geometry_analyzer = EyeGeometryAnalyzer()
     
-    def analyze_face(self, image):
-        eye_features = self.eye_analyzer.analyze_image(image)
-        # Combine with other analyses...
-        return combined_results
+    def analyze_eyes(self, image_path: str) -> Dict[str, Any]:
+        # Process image with Module 1
+        if self.eye_geometry_analyzer is not None:
+            try:
+                geometry_result = self.eye_geometry_analyzer.analyze_image(image_path)
+                
+                # Extract the 3 attributes from Module 1
+                result["eye_direction"] = geometry_result.get("eye_direction")
+                result["eye_shape"] = geometry_result.get("eye_shape") 
+                result["eye_spacing"] = geometry_result.get("eye_spacing")
+                
+            except Exception as e:
+                logging.error(f"Eye geometry analysis failed: {e}")
+                
+        # Return result
+        return result
 ```
-
-## 📖 API Reference
 
 ### Core Classes
 
@@ -224,10 +278,30 @@ Main interface for eye geometry analysis.
 
 ```python
 class EyeGeometryAnalyzer:
-    def __init__(self, config_path: str = None, debug: bool = False)
-    def analyze_image(self, image_path: str) -> Dict[str, str]
-    def analyze_landmarks(self, landmarks: np.ndarray) -> Dict[str, str]
-    def get_confidence_scores(self) -> Dict[str, float]
+    def __init__(self, 
+                 config: Optional[AnalysisConfig] = None,
+                 threshold_manager: Optional[ThresholdManager] = None)
+    def analyze_image(self, image_path: Union[str, Path]) -> Dict[str, any]
+    def analyze_array(self, image_array: np.ndarray) -> Dict[str, any]
+    def _analyze_landmarks(self, face_landmarks, left_eye_landmarks, 
+                          right_eye_landmarks, image, image_name) -> Dict[str, any]
+    def reload_config(self) -> None
+```
+
+#### `ThresholdManager`
+Configuration and threshold management system.
+
+```python
+class ThresholdManager:
+    def __init__(self, 
+                 config_path: Optional[str] = None,
+                 environment: Optional[str] = None,
+                 validate: bool = True)
+    def get_eye_shape_thresholds(self) -> Dict[str, float]
+    def get_eye_direction_thresholds(self) -> Dict[str, float]
+    def get_eye_spacing_thresholds(self) -> Dict[str, float]
+    def get_general_config(self) -> Dict[str, Any]
+    def reload(self) -> None
 ```
 
 #### `GeometryUtils`
@@ -238,32 +312,36 @@ class GeometryUtils:
     @staticmethod
     def fit_ellipse(points: np.ndarray) -> Tuple[float, float, float]
     @staticmethod
+    def compute_angle(point1: np.ndarray, point2: np.ndarray) -> float
+    @staticmethod
     def normalize_angle(angle: float, reference: float) -> float
     @staticmethod
     def compute_face_tilt(landmarks: np.ndarray) -> float
 ```
 
-## 🤝 Contributing
+#### `EyeGeometryVisualizer`
+Visualization tools for debugging and demonstration.
+
+```python
+class EyeGeometryVisualizer:
+    def create_landmark_visualization(self, image, face_landmarks=None,
+                                     left_eye_landmarks=None, right_eye_landmarks=None,
+                                     show_connections=True) -> np.ndarray
+    def create_analysis_visualization(self, image, analysis_result) -> np.ndarray
+```
+
+## Contributing
 
 1. **Code Style**: Follow PEP 8, use type hints
 2. **Testing**: Maintain >90% test coverage
 3. **Documentation**: Update docstrings and README
 4. **Performance**: Profile changes for speed/memory impact
 
-## 📈 Future Enhancements
-
-- [ ] **Multi-scale Analysis**: Support for different image resolutions
-- [ ] **Uncertainty Quantification**: Confidence intervals for predictions
-- [ ] **Real-time Processing**: Optimization for video streams
-- [ ] **Cross-cultural Validation**: Expanded demographic testing
-- [ ] **3D Landmark Support**: Integration with 3D face models
-
 ---
-
-## 📚 References
+## References
 
 1. Facial Landmark Detection: MediaPipe Face Mesh
 2. Ellipse Fitting: Fitzgibbon et al. "Direct Least Square Fitting of Ellipses"
 3. Anthropometric Standards: Farkas, L. "Anthropometry of the Head and Face"
 
-*For detailed mathematical derivations, see [docs/mathematical_basis.md](docs/mathematical_basis.md)*
+
