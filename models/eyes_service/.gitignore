@@ -23,14 +23,10 @@ share/python-wheels/
 *.egg
 MANIFEST
 
-# PyTorch
-*.pth
-*.pt
-*.ckpt
-*.pkl
-*.pickle
-
-# Model checkpoints and weights (except the main ones we want to keep)
+# But keep important model checkpoints
+!module2_eyelid_classification/checkpoints/*.ckpt
+!module2_eyelid_classification/checkpoints/*.pt
+!module2_eyelid_classification/checkpoints/*.pth
 
 # Training logs and outputs
 logs/
@@ -40,9 +36,6 @@ tmp/
 *.log
 *.out
 *.err
-
-# Jupyter Notebook
-.ipynb_checkpoints
 
 # IPython
 profile_default/
@@ -238,10 +231,15 @@ tb_logs/
 
 # ONNX models
 *.onnx
+# But keep important ONNX models
+!module2_eyelid_classification/models/*.onnx
 
 # TensorFlow
 *.pb
 *.tflite
+# But keep important TensorFlow models
+!module2_eyelid_classification/models/*.pb
+!module2_eyelid_classification/models/*.tflite
 
 # Configuration files with sensitive information
 config/production.yaml
