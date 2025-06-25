@@ -31,12 +31,6 @@ MANIFEST
 *.pickle
 
 # Model checkpoints and weights (except the main ones we want to keep)
-checkpoints/temp_*
-checkpoints/backup_*
-checkpoints/epoch_*
-models/temp_*
-models/backup_*
-models/weights_*
 
 # Training logs and outputs
 logs/
