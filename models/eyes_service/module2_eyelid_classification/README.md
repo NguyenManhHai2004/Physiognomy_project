@@ -24,13 +24,13 @@ module2_eyelid_classification/
 │   └── utils.py           # Utility functions
 ├── checkpoints/           # Trained model checkpoints (.ckpt files)
 │   └── quick_test_20250619_001750_best_model.ckpt
-├── logs/                  # Training and inference logs
+├── logs/                  # Empty directory for training logs
 ├── __init__.py
 ├── inference.py           # EyelidInference class - main inference interface
-├── requirements.txt       # Python dependencies
-├── test_integration.py    # Integration tests (placeholder)
-└── README.md             # This file
+└── README.md              # This file
 ```
+
+Note: Dependencies are now consolidated in the parent directory at `eyes_service/requirements.txt`.
 
 ## Quick Start
 
@@ -111,7 +111,7 @@ The model was trained using PyTorch Lightning with the following configuration:
 
 ## Dependencies
 
-Core dependencies (see `requirements.txt`):
+Core dependencies (see `eyes_service/requirements.txt`):
 - PyTorch >= 1.9.0
 - PyTorch Lightning >= 1.5.0  
 - Torchvision >= 0.10.0
@@ -124,7 +124,7 @@ Core dependencies (see `requirements.txt`):
 
 ## Testing
 
-Run integration tests to verify functionality:
+Run a simple test to verify functionality:
 
 ```bash
 # From the feng_shui root directory
@@ -199,7 +199,7 @@ Comprehensive error handling throughout the pipeline:
 
 ## Current Status
 
-✅ **Fully Functional**
+**Fully Functional**
 - Model trained and checkpoints available
 - Integrated with feng_shui eye analysis system  
 - Auto-loading of best checkpoint
