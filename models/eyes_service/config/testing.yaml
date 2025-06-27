@@ -1,0 +1,60 @@
+# Test Configuration for Project_v4
+# Optimized settings for testing and validation
+
+# Project metadata
+project:
+  name: "Project_v4 Eye Feature Extraction (Testing)"
+  version: "1.0.0-test"
+  description: "Test configuration optimized for validation and debugging"
+
+# MediaPipe Configuration - Test settings
+mediapipe:
+  face_mesh:
+    min_detection_confidence: 0.3  # Lower for testing edge cases
+    min_tracking_confidence: 0.3
+    model_complexity: 1  # Balanced for testing
+    static_image_mode: true
+    refine_landmarks: true
+
+# Eye Analysis - Test thresholds (more permissive for validation)
+eye_shape:
+  almond_aspect_ratio_max: 0.65
+  almond_eccentricity_min: 0.6
+  round_aspect_ratio_min: 0.6
+  round_eccentricity_max: 0.55
+  corner_sharpness_threshold: 0.5
+  symmetry_tolerance: 0.2
+
+eye_direction:
+  upturn_angle_min: 2.0      # Very sensitive for testing
+  downturn_angle_max: -2.0
+  neutral_tolerance: 4.0     # Wide neutral range
+  max_face_tilt: 25.0       # Handle tilted test images
+  angle_consistency_threshold: 15.0
+
+eye_spacing:
+  close_set_ratio_max: 0.32
+  wide_set_ratio_min: 0.30   # Overlapping for edge case testing
+  neutral_tolerance: 0.05
+  measurement_variance_max: 0.1
+  symmetry_threshold: 0.7
+
+# General - Test settings
+general:
+  min_confidence_threshold: 0.1  # Very low for testing
+  debug_save_threshold: 1.0      # Save all debug images
+  max_processing_time: 15.0      # Allow longer processing
+
+# Testing specific settings
+testing:
+  save_debug_images: true
+  debug_output_dir: "./temp/test_debug"
+  export_detailed_results: true
+  log_processing_times: true
+  validate_json_output: true
+
+# Logging - Verbose for testing
+logging:
+  level: "DEBUG"
+  save_to_file: true
+  log_dir: "./logs/testing"

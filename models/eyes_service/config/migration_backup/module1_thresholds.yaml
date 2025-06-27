@@ -1,0 +1,65 @@
+# Classification thresholds for eye geometry analysis
+
+eye_shape:
+  # Thresholds for almond vs round classification
+  almond_aspect_ratio_max: 0.6      # Maximum aspect ratio for almond shape
+  almond_eccentricity_min: 0.7      # Minimum eccentricity for almond shape
+  round_aspect_ratio_min: 0.65      # Minimum aspect ratio for round shape  
+  round_eccentricity_max: 0.5       # Maximum eccentricity for round shape
+  
+  # Additional shape parameters
+  corner_sharpness_threshold: 0.6   # Threshold for corner sharpness
+  symmetry_tolerance: 0.15          # Tolerance for left-right eye symmetry
+
+eye_direction:
+  # Angle thresholds in degrees
+  upturn_angle_min: 5.0             # Minimum angle for upturn classification
+  downturn_angle_max: -5.0          # Maximum angle for downturn classification
+  neutral_tolerance: 2.0            # Tolerance around neutral (0 degrees)
+  
+  # Robustness parameters
+  max_face_tilt: 15.0               # Maximum face tilt to handle (degrees)
+  angle_consistency_threshold: 10.0  # Maximum difference between eye angles
+
+eye_spacing:
+  # Ratio thresholds (inter-eye distance / face width)
+  close_set_ratio_max: 0.28         # Maximum ratio for close-set eyes
+  wide_set_ratio_min: 0.35          # Minimum ratio for wide-set eyes
+  neutral_tolerance: 0.02           # Tolerance around neutral spacing
+  
+  # Face width estimation parameters
+  corner_width_factor: 0.7          # Factor for estimating face width from eye corners
+  span_width_factor: 0.5            # Factor for estimating face width from eye span
+  
+  # Quality thresholds
+  measurement_variance_max: 0.05    # Maximum variance in measurements
+  symmetry_threshold: 0.8           # Minimum symmetry score
+
+# Global parameters
+general:
+  min_confidence_threshold: 0.3     # Minimum confidence for valid classification
+  debug_save_threshold: 0.5         # Save debug images below this confidence
+  
+  # MediaPipe parameters
+  landmark_quality_threshold: 0.8   # Minimum landmark detection confidence
+  min_face_size: 50                 # Minimum face size in pixels
+  
+  # Performance parameters
+  max_processing_time: 5.0          # Maximum processing time per image (seconds)
+  
+# Population-based calibration data
+# (These would be derived from validation on diverse datasets)
+population_stats:
+  eye_shape:
+    almond_prevalence: 0.65         # Prevalence of almond shape in population
+    round_prevalence: 0.35          # Prevalence of round shape in population
+    
+  eye_direction:
+    upturn_prevalence: 0.25         # Prevalence of upturn
+    neutral_prevalence: 0.50        # Prevalence of neutral
+    downturn_prevalence: 0.25       # Prevalence of downturn
+    
+  eye_spacing:
+    close_set_prevalence: 0.20      # Prevalence of close-set
+    neutral_prevalence: 0.60        # Prevalence of neutral spacing
+    wide_set_prevalence: 0.20       # Prevalence of wide-set

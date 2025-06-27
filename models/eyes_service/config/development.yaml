@@ -1,0 +1,62 @@
+# Project_v4 Development Configuration
+# For experiments, testing, and development
+# Last updated: 2025-06-14
+# Updated by: Development Team
+# Changes: Consolidated config structure, added MediaPipe settings
+# Validation: Configuration for development and experimentation
+
+# Project metadata
+project:
+  name: "Project_v4 Eye Feature Extraction (Development)"
+  version: "1.0.0-dev"
+  description: "Development configuration with relaxed thresholds for experimentation"
+
+# MediaPipe Configuration - Development overrides
+mediapipe:
+  face_mesh:
+    min_detection_confidence: 0.3  # Lower for testing with difficult images
+    min_tracking_confidence: 0.3
+    model_complexity: 2  # Highest accuracy for development
+
+# Eye Geometry Analysis - Relaxed thresholds for experimentation
+eye_shape:
+  # Slightly relaxed thresholds for development
+  almond_aspect_ratio_max: 0.62  # Slightly higher for more inclusive detection
+  almond_eccentricity_min: 0.65  # Slightly lower for edge cases
+  round_aspect_ratio_min: 0.63   # Slight overlap for boundary analysis
+  round_eccentricity_max: 0.52   # Slightly higher for edge cases
+  corner_sharpness_threshold: 0.55 # Lower threshold for experimentation
+  symmetry_tolerance: 0.18        # More tolerance for asymmetric faces
+
+eye_direction:
+  # More sensitive angle detection for development
+  upturn_angle_min: 3.0          # Lower threshold for subtle upturn
+  downturn_angle_max: -3.0       # Lower threshold for subtle downturn
+  neutral_tolerance: 3.0         # Wider neutral range for experimentation
+  max_face_tilt: 20.0           # Handle more tilted faces
+  angle_consistency_threshold: 12.0 # More tolerance for inconsistency
+
+eye_spacing:
+  # Relaxed spacing thresholds
+  close_set_ratio_max: 0.30      # Slightly higher for edge cases
+  wide_set_ratio_min: 0.33       # Slightly lower for edge cases
+  neutral_tolerance: 0.03        # More tolerance
+  measurement_variance_max: 0.08  # Higher variance allowed
+  symmetry_threshold: 0.75       # Lower symmetry requirement
+
+# General processing - Development settings
+general:
+  min_confidence_threshold: 0.2   # Lower for testing edge cases
+  debug_save_threshold: 0.7       # Save more debug images
+  max_processing_time: 10.0       # Allow longer processing for complex cases
+
+# Logging - More verbose for development
+logging:
+  level: "DEBUG"
+  save_to_file: true
+  
+# Integration - Development settings
+integration:
+  parallel_processing: false      # Easier debugging with sequential processing
+  cache_results: true            # Cache for faster iteration
+  timeout_seconds: 60            # Longer timeout for development
