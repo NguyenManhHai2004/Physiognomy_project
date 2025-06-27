@@ -82,6 +82,8 @@ data/validation/
 data/raw/
 data/processed/
 data/external/
+# Ignore module2 data folder (contains large training datasets)
+module2_eyelid_classification/data/
 *.csv
 *.tsv
 *.xlsx
