@@ -11,7 +11,7 @@ Usage:
 Output:
     JSON with 4 key attributes:
     - eye_direction: Direction/orientation of eyes
-    - eye_shape: Overall shape of the eyes
+    - eye_size: Size of the eyes (small/medium/big) based on geometric analysis
     - eye_spacing: Spacing between the eyes
     - eyelid_type: Type of eyelid (single_lid/double_lid)
 """
@@ -65,12 +65,19 @@ except ImportError as e:
 # Import the integrated service from eyesshape.py
 from eyesshape import predict_eyesshape, EyesAnalysisService, get_eyes_service
 
-def run_sample_inference():
+def run_sample_inference(image_path=None):
     """
     Run inference on the sample image and output the results
     """
     # Set path to sample image
-    sample_image_path = str(current_dir / "data" / "sample" / "1.jpg")
+    if image_path:
+        # Convert relative path to absolute if needed
+        if not os.path.isabs(image_path):
+            sample_image_path = str(Path(os.getcwd()) / image_path)
+        else:
+            sample_image_path = image_path
+    else:
+        sample_image_path = str(current_dir / "data" / "sample" / "12.jpg")
     
     if not os.path.exists(sample_image_path):
         logger.error(f"Sample image not found at: {sample_image_path}")
@@ -85,7 +92,14 @@ def run_sample_inference():
         logger.info("Trying integrated eyesshape service...")
         service = get_eyes_service()
         if service and (service.eye_geometry_analyzer is not None or service.eyelid_classifier is not None):
-            result = service.analyze_eyes(sample_image_path)
+            integrated_result = service.analyze_eyes(sample_image_path)
+            # The service now returns eye_size directly
+            result = {
+                "eye_direction": integrated_result.get("eye_direction"),
+                "eye_size": integrated_result.get("eye_size"),  # Use eye_size directly
+                "eye_spacing": integrated_result.get("eye_spacing"),
+                "eyelid_type": integrated_result.get("eyelid_type")
+            }
             logger.info("Integrated eyesshape service returned results")
         else:
             logger.warning("Integrated eyesshape service unavailable or components missing")
@@ -104,13 +118,13 @@ def run_sample_inference():
                 analyzer = EyeGeometryAnalyzer()
                 module1_result = analyzer.analyze_image(sample_image_path)
                 result["eye_direction"] = module1_result.get("eye_direction")
-                result["eye_shape"] = module1_result.get("eye_shape")
+                result["eye_size"] = module1_result.get("eye_size")  # Use eye_size directly
                 result["eye_spacing"] = module1_result.get("eye_spacing")
                 logger.info("Module 1 direct analysis successful")
             except Exception as e:
                 logger.error(f"Module 1 direct analysis failed: {e}")
                 result["eye_direction"] = None
-                result["eye_shape"] = None
+                result["eye_size"] = None
                 result["eye_spacing"] = None
         
         # Try Module 2 directly
@@ -145,7 +159,7 @@ def run_sample_inference():
     # Clean the result - we only want these 4 attributes
     final_result = {
         "eye_direction": result.get("eye_direction"),
-        "eye_shape": result.get("eye_shape"),
+        "eye_size": result.get("eye_size"),  # Size classification: small/medium/big
         "eye_spacing": result.get("eye_spacing"),
         "eyelid_type": result.get("eyelid_type")
     }
@@ -168,7 +182,14 @@ def run_sample_inference():
 if __name__ == "__main__":
     # Run inference on sample image
     print("\nRunning eyes analysis inference...")
-    result = run_sample_inference()
+    
+    # Handle command line arguments
+    image_path = None
+    if len(sys.argv) > 1:
+        image_path = sys.argv[1]
+        print(f"Using image: {image_path}")
+    
+    result = run_sample_inference(image_path)
     
     # Exit with status code
     if result and any(v is not None for v in result.values()):
