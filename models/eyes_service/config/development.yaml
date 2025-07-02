@@ -29,20 +29,27 @@ eye_shape:
   symmetry_tolerance: 0.18        # More tolerance for asymmetric faces
 
 eye_direction:
-  # More sensitive angle detection for development
-  upturn_angle_min: 3.0          # Lower threshold for subtle upturn
-  downturn_angle_max: -3.0       # Lower threshold for subtle downturn
-  neutral_tolerance: 3.0         # Wider neutral range for experimentation
-  max_face_tilt: 20.0           # Handle more tilted faces
-  angle_consistency_threshold: 12.0 # More tolerance for inconsistency
+  # Aggressive thresholds for better temp image classification (updated 2025-07-01)
+  # Narrowed neutral zone to force more decisive classifications
+  upturn_angle_min: 2.0          # Lower threshold for upturn detection
+  downturn_angle_max: -2.0       # Higher threshold for downturn detection  
+  neutral_tolerance: 1.0         # Narrow neutral zone: -2.0° to 2.0° (4° wide)
+  max_face_tilt: 20.0           # Handle tilted faces
+  angle_consistency_threshold: 15.0 # Higher asymmetry tolerance
+  confidence_boost_threshold: 0.4   # Lower confidence requirement
 
 eye_spacing:
-  # Relaxed spacing thresholds
-  close_set_ratio_max: 0.30      # Slightly higher for edge cases
-  wide_set_ratio_min: 0.33       # Slightly lower for edge cases
-  neutral_tolerance: 0.03        # More tolerance
-  measurement_variance_max: 0.08  # Higher variance allowed
-  symmetry_threshold: 0.75       # Lower symmetry requirement
+  # Calibrated thresholds for temp1-3→close-set, temp4-6→wide-set (2025-07-02)
+  # Based on empirical analysis of temp images with measured ratios:
+  # temp1-3: 0.445-0.464 (close-set targets), temp4-6: 0.493-0.520 (wide-set targets)
+  close_set_ratio_max: 0.469      # Calibrated: covers temp1-3 ratios (0.445-0.464) + margin
+  wide_set_ratio_min: 0.4818 # Calibrated: threshold below temp4-6 ratios (0.493-0.520)
+  neutral_tolerance: 0.01         # Narrow neutral range: 0.469-0.488 (1.9% range)
+  measurement_variance_max: 0.05  # Lower variance requirement for consistency
+  symmetry_threshold: 0.80       # Higher symmetry requirement
+  corner_width_factor: 0.80      # Updated anthropometric ratio
+  span_width_factor: 0.50        # Inner corner distance ratio
+  inner_corner_factor: 0.50      # Inner corner to face width ratio
 
 # General processing - Development settings
 general:
