@@ -4,7 +4,7 @@ import json
 def enhance_prediction_with_gemini(faceshape_result, lipshape_result, noseshape_result, foreheadshape_result, eyesshape_result):
     # URL Gemini API
     gemini_api_url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent"
-    gemini_api_key = "AIzaSyDAhZ3fJ1N45w-I9rs0aBvzNsJ2aQB206U"  
+    gemini_api_key = "AIzaSyBDE7ppvOHJO61DGjT9FXzcgu0uaf42tUI"  
     prompt = f"""
     Dựa vào kết quả feature của khuôn mặt dưới đây:
     {faceshape_result}

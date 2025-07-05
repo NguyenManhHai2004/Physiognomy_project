@@ -1,6 +1,6 @@
 {
-    "eye_direction": "neutral",
-    "eye_shape": "almond",
-    "eye_spacing": "wide-set",
+    "eye_direction": null,
+    "eye_size": null,
+    "eye_spacing": null,
     "eyelid_type": "double_lid"
 }

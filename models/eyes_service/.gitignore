@@ -244,7 +244,7 @@ tb_logs/
 !module2_eyelid_classification/models/*.tflite
 
 # Configuration files with sensitive information
-config/production.yaml
+
 config/secrets.yaml
 *.key
 *.pem

@@ -146,9 +146,72 @@ eye_direction:
   neutral_tolerance: 2.0
 
 eye_spacing:
+<<<<<<< Updated upstream
   close_set_ratio_max: 0.28
   wide_set_ratio_min: 0.35
   neutral_tolerance: 0.02
+=======
+  close_set_ratio_max: 0.469    # Max ratio for close-set eyes
+  wide_set_ratio_min: 0.482     # Min ratio for wide-set eyes
+  neutral_tolerance: 0.01       # Tolerance for neutral classification
+```
+
+## Configuration System Architecture
+
+### ThresholdManager Details
+
+The ThresholdManager provides industrial-standard configuration management:
+
+**Environment-based Configuration Loading:**
+```python
+
+# Priority order for configuration loading:
+config_sources = [
+    ('explicit_path', explicit_config_path),           # Highest priority
+    ('environment', f'{environment}.yaml'),            # Environment-specific
+    ('custom_user', f'custom/{username}.yaml'),        # User-specific
+    ('default', 'default.yaml')                        # Fallback
+]
+```
+
+**Dynamic Configuration Features:**
+- **Hot-reload**: `analyzer.reload_config()` updates all components
+- **Validation**: Automatic configuration validation with error reporting
+- **Fallback**: Graceful fallback to default values on configuration errors
+- **Team-friendly**: Support for custom user configurations
+
+**Configuration File Structure:**
+```
+eyes_service/config/
+├── default.yaml           # Base configuration (DO NOT EDIT)
+├── development.yaml       # Development environment
+├── production.yaml        # Production deployment
+├── testing.yaml          # Automated testing
+└── custom/               # Team member configurations
+    ├── researcher1.yaml
+    └── developer1.yaml
+```
+
+### MediaPipe Integration Details
+
+**Landmark Extraction Enhancements:**
+- **468-point Face Mesh**: Uses MediaPipe's most detailed face model
+- **Anatomically Precise Indices**: Medically accurate landmark selection
+- **Dual Model Strategy**: Primary model + fallback with lower confidence
+- **Multiple Preprocessing**: 6 different image enhancement strategies
+
+**Eye Landmark Indices Used:**
+```python
+# Anatomically correct MediaPipe indices
+LEFT_EYE_OUTLINE = [33, 7, 163, 144, 145, 153, 154, 155, 133, 173, 157, 158, 159, 160, 161, 246]
+RIGHT_EYE_OUTLINE = [362, 382, 381, 380, 374, 373, 390, 249, 263, 466, 388, 387, 386, 385, 384, 398]
+
+# Precise corner landmarks
+LEFT_INNER_CORNER = 133   # Medial canthal angle
+LEFT_OUTER_CORNER = 33    # Lateral canthal angle
+RIGHT_INNER_CORNER = 362  # Medial canthal angle  
+RIGHT_OUTER_CORNER = 263  # Lateral canthal angle
+>>>>>>> Stashed changes
 ```
 
 ## Testing
