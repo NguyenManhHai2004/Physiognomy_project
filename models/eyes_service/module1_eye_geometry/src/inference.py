@@ -23,7 +23,7 @@ project_root = Path(__file__).parent.parent.parent
 sys.path.insert(0, str(project_root))
 
 from .landmark_extractor import LandmarkExtractor
-from .eye_direction import AdvancedEyeDirectionClassifier
+from .eye_direction import EyeDirectionClassifier
 from .eye_spacing import EyeSpacingClassifier, EyeSpacingThresholds
 from .eye_size import EyeSizeClassifier, EyeSizeThresholds
 from config.threshold_manager import ThresholdManager
@@ -97,7 +97,7 @@ class EyeGeometryAnalyzer:
                                                          self.config.min_tracking_confidence)
             )
               # Initialize classifiers with shared threshold manager
-            self.direction_classifier = AdvancedEyeDirectionClassifier(
+            self.direction_classifier = EyeDirectionClassifier(
                 threshold_manager=self.threshold_manager
             )
             self.spacing_classifier = EyeSpacingClassifier(
