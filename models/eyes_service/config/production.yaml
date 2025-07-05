@@ -1,0 +1,92 @@
+# Project_v4 Production Configuration
+# For production deployment with validated, optimized thresholds
+# Last updated: 2025-06-14
+# Updated by: Production Team
+# Changes: Consolidated config structure, production-ready settings
+# Validation: Tested and validated configuration for production use
+
+# Project metadata
+project:
+  name: "Project_v4 Eye Feature Extraction (Production)"
+  version: "1.0.0"
+  description: "Production configuration with validated, optimized thresholds"
+
+# MediaPipe Configuration - Production settings
+mediapipe:
+  face_mesh:
+    min_detection_confidence: 0.7  # Higher confidence for production
+    min_tracking_confidence: 0.7
+    model_complexity: 1  # Balanced accuracy/speed for production
+
+# Eye Geometry Analysis - Validated production thresholds
+eye_shape:
+  # Validated thresholds for production reliability
+  almond_aspect_ratio_max: 0.58   # Tighter threshold for precision
+  almond_eccentricity_min: 0.72   # Higher threshold for confidence
+  round_aspect_ratio_min: 0.67    # Higher threshold for precision
+  round_eccentricity_max: 0.48    # Lower threshold for confidence
+  corner_sharpness_threshold: 0.65 # Higher threshold for production
+  symmetry_tolerance: 0.12        # Stricter symmetry requirement
+
+eye_direction:
+  # Research-Enhanced Asian/Vietnamese angle thresholds (Production)
+  upturn_angle_min: 2.8          # Lowered based on Vietnamese research
+  phoenix_eye_threshold: 4.0     # Clear phoenix eye classification
+  strong_upturn_threshold: 5.5   # Strong upturn threshold
+  downturn_angle_max: -2.8       # Asian eyes rarely have strong downturn
+  neutral_tolerance: 1.0          # Precise neutral classification
+  max_face_tilt: 12.0            # Stricter face tilt handling
+  angle_consistency_threshold: 6.0 # High consistency for production
+  
+  # Vietnamese population statistics (production-calibrated)
+  vietnamese_mean_tilt: 2.3      # Mean canthal tilt in Vietnamese population
+  vietnamese_std_tilt: 1.8       # Standard deviation for population normalization
+  
+  # Asian morphometric production thresholds (enhanced)
+  asian_eye_ratio_min: 2.9       # Slightly stricter for production
+  asian_eye_ratio_max: 4.2       # Conservative upper bound
+  narrow_eye_ratio: 3.3          # Conservative narrow threshold
+  inner_corner_prominence: 0.12   # Conservative epicanthal detection
+  medial_canthal_angle: 48.0      # Standard Asian angle
+  palpebral_slope_threshold: 2.2  # Lowered based on research
+  lateral_canthal_tilt: 6.0       # Conservative tilt limit
+  bilateral_symmetry_min: 0.80    # High symmetry requirement
+  measurement_confidence_min: 0.7  # High quality threshold
+  
+  # Phoenix eye characteristics (production-tuned)
+  phoenix_aspect_ratio_min: 3.3  # Minimum W/H ratio for phoenix eye
+  phoenix_lateral_lift: 0.12     # Lateral canthus lift relative to width
+  phoenix_confidence_boost: 0.15 # Conservative confidence boost for production
+  lateral_height_dominance: 1.12 # Height ratio for upturn indication
+  medial_lateral_ratio_threshold: 0.88 # Height ratio threshold
+  
+  # Multi-metric analysis weights (production-optimized)
+  canthal_primary_weight: 0.45   # Higher weight on primary canthal measurement
+  palpebral_slope_weight: 0.25   # Palpebral fissure slope weight
+  height_ratio_weight: 0.2       # Medial/lateral height ratio weight
+  morphometric_weight: 0.1       # Additional morphometric features weight
+
+eye_spacing:
+  # Conservative spacing thresholds
+  close_set_ratio_max: 0.27       # Stricter threshold
+  wide_set_ratio_min: 0.36        # Stricter threshold
+  neutral_tolerance: 0.015        # Tighter tolerance
+  measurement_variance_max: 0.04   # Lower variance allowed
+  symmetry_threshold: 0.85        # Higher symmetry requirement
+
+# General processing - Production settings
+general:
+  min_confidence_threshold: 0.5   # Higher confidence for production
+  debug_save_threshold: 0.3       # Save fewer debug images
+  max_processing_time: 3.0        # Faster processing for production
+
+# Logging - Production logging
+logging:
+  level: "INFO"
+  save_to_file: true
+  
+# Integration - Production settings
+integration:
+  parallel_processing: true       # Enable parallel processing for speed
+  cache_results: false           # No caching in production
+  timeout_seconds: 15            # Shorter timeout for production
