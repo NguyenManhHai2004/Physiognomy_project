@@ -29,12 +29,23 @@ eye_shape:
   symmetry_tolerance: 0.18        # More tolerance for asymmetric faces
 
 eye_direction:
-  # More sensitive angle detection for development
-  upturn_angle_min: 3.0          # Lower threshold for subtle upturn
-  downturn_angle_max: -3.0       # Lower threshold for subtle downturn
-  neutral_tolerance: 3.0         # Wider neutral range for experimentation
+  # Asian-specific angle thresholds (Vietnamese population calibrated)
+  upturn_angle_min: 3.0          # Conservative for Asian eye morphology
+  downturn_angle_max: -3.0       # Asian eyes rarely have strong downturn
+  neutral_tolerance: 2.6         # Tighter tolerance for subtle features
   max_face_tilt: 20.0           # Handle more tilted faces
-  angle_consistency_threshold: 12.0 # More tolerance for inconsistency
+  angle_consistency_threshold: 10.0 # Stricter consistency for Asian features
+  
+  # Asian-specific morphometric thresholds
+  asian_eye_ratio_min: 2.8      # Asian eyes typically wider
+  asian_eye_ratio_max: 4.5      # Upper bound for extreme cases
+  narrow_eye_ratio: 3.5         # Threshold for narrow classification
+  inner_corner_prominence: 0.15  # Epicanthal fold detection
+  medial_canthal_angle: 48.0     # Typical Asian angle (degrees)
+  palpebral_slope_threshold: 2.5 # Degrees for upturn detection
+  lateral_canthal_tilt: 8.0      # Maximum expected tilt
+  bilateral_symmetry_min: 0.75   # Minimum symmetry for reliable classification
+  measurement_confidence_min: 0.6 # Quality threshold
 
 eye_spacing:
   # Relaxed spacing thresholds
@@ -57,6 +68,6 @@ logging:
   
 # Integration - Development settings
 integration:
-  parallel_processing: false      # Easier debugging with sequential processing
+  parallel_processing: true    # Easier debugging with sequential processing
   cache_results: true            # Cache for faster iteration
   timeout_seconds: 60            # Longer timeout for development

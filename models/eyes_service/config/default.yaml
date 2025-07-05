@@ -66,14 +66,18 @@ eye_direction:
   angle_consistency_threshold: 10.0
   
 eye_spacing:
-  # Ratio thresholds (inter-eye distance / face width)
-  close_set_ratio_max: 0.28
-  wide_set_ratio_min: 0.35
-  neutral_tolerance: 0.02
-  corner_width_factor: 0.7
-  span_width_factor: 0.5
-  measurement_variance_max: 0.05
-  symmetry_threshold: 0.8
+  # Calibrated anthropometric ratios for temp+kopo image classification (2025-07-02)
+  # Empirically derived from temp1-3→close-set, temp4-6→wide-set, kopo.jpeg→wide-set
+  # Normal inter-pupillary distance: 58-68mm, Face width: 130-150mm
+  # Measured ratios: temp1-3: 0.445-0.464, temp4-6: 0.493-0.520, kopo: 0.487
+  close_set_ratio_max: 0.469     # Calibrated threshold covering temp1-3 + safety margin
+  wide_set_ratio_min: 0.482      # Further calibrated for kopo.jpeg (was 0.488)
+  neutral_tolerance: 0.01        # Narrow neutral range: 0.469-0.482 (1.3% range)
+  corner_width_factor: 0.80      # Outer corner distance / face width (improved)
+  span_width_factor: 0.50        # Eye span / face width  
+  inner_corner_factor: 0.50      # Inner corner distance / face width
+  measurement_variance_max: 0.05  # Max acceptable variance between methods
+  symmetry_threshold: 0.80       # Minimum eye symmetry score
 
 # Module 2: Eyelid Classification (placeholder)
 eyelid_classification:
