@@ -1,20 +1,23 @@
 """
-Eyelid Classifier Module
+Eyelid Classification Module
 
-This module provides eyelid classification functionality using a trained EfficientNet model.
+A complete pipeline for binary eyelid classification (single-lid vs double-lid)
+using EfficientNet backbone and PyTorch Lightning.
 """
 
-from .src.model import EyelidClassifier, ModelFactory
-from .src.data_preprocessing import EyelidPreprocessor
-from .src.utils import setup_logging, set_seed, get_device
-from .configs.config import Config
+__version__ = "1.0.0"
+
+from .models.eyelid_classifier import EyelidClassifier, ModelFactory
+from .data.datamodule import EyeDataModule, EyeCropDataset
+from .utils.eye_cropper import EyeCropper
+from .utils.metrics import MetricsCalculator, TrainingMetricsTracker
 
 __all__ = [
-    'EyelidClassifier',
-    'ModelFactory', 
-    'EyelidPreprocessor',
-    'Config',
-    'setup_logging',
-    'set_seed',
-    'get_device'
+    "EyelidClassifier",
+    "ModelFactory", 
+    "EyeDataModule",
+    "EyeCropDataset",
+    "EyeCropper",
+    "MetricsCalculator",
+    "TrainingMetricsTracker"
 ]

@@ -105,12 +105,14 @@ class LandmarkExtractor:
     def extract_from_array(self, image: np.ndarray) -> Optional[Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]]:
         """
         Extract landmarks from image array with multiple strategies for better detection.
+        Handles images of any size/aspect ratio by creating square canvas with proper coordinate mapping.
         
         Args:
             image: Input image as numpy array (BGR format)
             
         Returns:
             Tuple of (face_landmarks, left_eye_landmarks, right_eye_landmarks, original_image)
+            All landmarks are mapped back to original image coordinates
             Returns None if extraction fails
         """
         try:
@@ -118,38 +120,52 @@ class LandmarkExtractor:
             if not self._validate_image(image):
                 return None
             
-            # Strategy 1: Try with original image
-            result = self._extract_with_preprocessing(image, "original")
+            # Store original image for coordinate mapping
+            original_image = image.copy()
+            original_shape = image.shape
+            
+            # Create square canvas to avoid MediaPipe NORM_RECT issues
+            square_image, transform_info = self.make_square_canvas(image, target_size=640)
+            
+            # Strategy 1: Try with square canvas (most robust for MediaPipe)
+            result = self._extract_with_square_image(square_image, transform_info, original_image)
             if result is not None:
                 return result
             
-            # Strategy 2: Try with enhanced contrast
-            result = self._extract_with_preprocessing(image, "contrast")
+            # Strategy 2: Try with enhanced contrast on square canvas
+            enhanced_square = self._preprocess_image(square_image, "contrast")
+            if enhanced_square is not None:
+                result = self._extract_with_square_image(enhanced_square, transform_info, original_image)
+                if result is not None:
+                    self.logger.info("Landmarks detected with contrast enhancement on square canvas")
+                    return result
+            
+            # Strategy 3: Try with histogram equalization on square canvas
+            hist_square = self._preprocess_image(square_image, "histogram")
+            if hist_square is not None:
+                result = self._extract_with_square_image(hist_square, transform_info, original_image)
+                if result is not None:
+                    self.logger.info("Landmarks detected with histogram equalization on square canvas")
+                    return result
+            
+            # Strategy 4: Try with brightness adjustment on square canvas
+            bright_square = self._preprocess_image(square_image, "brightness")
+            if bright_square is not None:
+                result = self._extract_with_square_image(bright_square, transform_info, original_image)
+                if result is not None:
+                    self.logger.info("Landmarks detected with brightness adjustment on square canvas")
+                    return result
+            
+            # Strategy 5: Fallback to original preprocessing methods with careful resizing
+            result = self._extract_with_preprocessing(image, "resize_careful")
             if result is not None:
-                self.logger.info("Landmarks detected with contrast enhancement")
+                self.logger.info("Landmarks detected with careful resizing")
                 return result
             
-            # Strategy 3: Try with histogram equalization
-            result = self._extract_with_preprocessing(image, "histogram")
+            # Strategy 6: Try with fallback model on square canvas
+            result = self._extract_with_fallback_model_square(square_image, transform_info, original_image)
             if result is not None:
-                self.logger.info("Landmarks detected with histogram equalization")
-                return result
-            
-            # Strategy 4: Try with brightness adjustment
-            result = self._extract_with_preprocessing(image, "brightness")
-            if result is not None:
-                self.logger.info("Landmarks detected with brightness adjustment")
-                return result
-              # Strategy 5: Try with resized image (if very small or very large)
-            result = self._extract_with_preprocessing(image, "resize")
-            if result is not None:
-                self.logger.info("Landmarks detected with image resizing")
-                return result
-            
-            # Strategy 6: Try with fallback model (more lenient settings)
-            result = self._extract_with_fallback_model(image)
-            if result is not None:
-                self.logger.info("Landmarks detected with fallback model")
+                self.logger.info("Landmarks detected with fallback model on square canvas")
                 return result
             
             self.logger.warning("All extraction strategies failed")
@@ -289,9 +305,9 @@ class LandmarkExtractor:
         
         Args:
             image: Original image
-            face_landmarks: Face landmarks to draw (optional)
-            left_eye_landmarks: Left eye landmarks to draw (optional)
-            right_eye_landmarks: Right eye landmarks to draw (optional)
+            face_landmarks: Face landmarks to draw (optional) - should be in original image coordinates
+            left_eye_landmarks: Left eye landmarks to draw (optional) - should be in original image coordinates
+            right_eye_landmarks: Right eye landmarks to draw (optional) - should be in original image coordinates
             save_path: Path to save visualization (optional)
             
         Returns:
@@ -299,25 +315,30 @@ class LandmarkExtractor:
         """
         try:
             vis_image = image.copy()
+            img_height, img_width = vis_image.shape[:2]
             
             # Draw face landmarks
-            if face_landmarks is not None:
+            if face_landmarks is not None and len(face_landmarks) > 0:
                 for point in face_landmarks:
-                    cv2.circle(vis_image, (int(point[0]), int(point[1])), 1, (0, 255, 0), -1)
+                    x, y = int(np.clip(point[0], 0, img_width - 1)), int(np.clip(point[1], 0, img_height - 1))
+                    cv2.circle(vis_image, (x, y), 1, (0, 255, 0), -1)
             
-            # Draw left eye landmarks
-            if left_eye_landmarks is not None:
+            # Draw left eye landmarks (blue)
+            if left_eye_landmarks is not None and len(left_eye_landmarks) > 0:
                 for point in left_eye_landmarks:
-                    cv2.circle(vis_image, (int(point[0]), int(point[1])), 2, (255, 0, 0), -1)
+                    x, y = int(np.clip(point[0], 0, img_width - 1)), int(np.clip(point[1], 0, img_height - 1))
+                    cv2.circle(vis_image, (x, y), 2, (255, 0, 0), -1)
             
-            # Draw right eye landmarks
-            if right_eye_landmarks is not None:
+            # Draw right eye landmarks (red)
+            if right_eye_landmarks is not None and len(right_eye_landmarks) > 0:
                 for point in right_eye_landmarks:
-                    cv2.circle(vis_image, (int(point[0]), int(point[1])), 2, (0, 0, 255), -1)
+                    x, y = int(np.clip(point[0], 0, img_width - 1)), int(np.clip(point[1], 0, img_height - 1))
+                    cv2.circle(vis_image, (x, y), 2, (0, 0, 255), -1)
             
             # Save if path provided
             if save_path:
                 cv2.imwrite(save_path, vis_image)
+                self.logger.info(f"Landmark visualization saved to: {save_path}")
                 
             return vis_image
             
@@ -495,6 +516,34 @@ class LandmarkExtractor:
                 
                 return resized
             
+            elif strategy == "resize_careful":
+                # Careful resizing that maintains aspect ratio and avoids MediaPipe issues
+                h, w = image.shape[:2]
+                
+                # If image is very non-square, create a more balanced aspect ratio
+                aspect_ratio = max(w, h) / min(w, h)
+                
+                if aspect_ratio > 2.0:  # Very non-square
+                    # Resize to a more balanced ratio while keeping larger dimension reasonable
+                    if w > h:
+                        new_w = min(800, w)
+                        new_h = max(400, int(h * (new_w / w)))
+                    else:
+                        new_h = min(800, h) 
+                        new_w = max(400, int(w * (new_h / h)))
+                    
+                    resized = cv2.resize(image, (new_w, new_h), interpolation=cv2.INTER_AREA)
+                    return resized
+                else:
+                    # Normal aspect ratio, just ensure reasonable size
+                    if max(h, w) > 1000:
+                        scale = 800 / max(h, w)
+                        new_w, new_h = int(w * scale), int(h * scale)
+                        resized = cv2.resize(image, (new_w, new_h), interpolation=cv2.INTER_AREA)
+                        return resized
+                    else:
+                        return image.copy()
+            
             else:
                 return image.copy()
                 
@@ -534,3 +583,205 @@ class LandmarkExtractor:
                 return False
                 
         return True
+    
+    def make_square_canvas(self, image: np.ndarray, target_size: int = 640) -> Tuple[np.ndarray, dict]:
+        """
+        Create a square canvas with the image centered and aspect ratio preserved.
+        This prevents MediaPipe NORM_RECT issues with non-square images.
+        
+        Args:
+            image: Input image
+            target_size: Target square canvas size (default 640x640)
+            
+        Returns:
+            Tuple of (square_image, transform_info)
+            transform_info contains data needed to map coordinates back to original image
+        """
+        try:
+            original_height, original_width = image.shape[:2]
+            
+            # Calculate scaling factor to fit image in square canvas
+            scale = min(target_size / original_width, target_size / original_height)
+            
+            # Calculate new dimensions
+            new_width = int(original_width * scale)
+            new_height = int(original_height * scale)
+            
+            # Resize image maintaining aspect ratio
+            if scale != 1.0:
+                resized_image = cv2.resize(image, (new_width, new_height), 
+                                         interpolation=cv2.INTER_AREA if scale < 1.0 else cv2.INTER_CUBIC)
+            else:
+                resized_image = image.copy()
+            
+            # Create square black canvas
+            square_canvas = np.zeros((target_size, target_size, 3), dtype=np.uint8)
+            
+            # Calculate position to center the resized image
+            x_offset = (target_size - new_width) // 2
+            y_offset = (target_size - new_height) // 2
+            
+            # Place resized image on square canvas
+            square_canvas[y_offset:y_offset + new_height, x_offset:x_offset + new_width] = resized_image
+            
+            # Store transformation info for coordinate mapping
+            transform_info = {
+                'original_width': original_width,
+                'original_height': original_height,
+                'canvas_size': target_size,
+                'scale': scale,
+                'x_offset': x_offset,
+                'y_offset': y_offset,
+                'resized_width': new_width,
+                'resized_height': new_height
+            }
+            
+            return square_canvas, transform_info
+            
+        except Exception as e:
+            self.logger.error(f"Failed to create square canvas: {e}")
+            # Return original image with identity transform as fallback
+            return image, {
+                'original_width': image.shape[1],
+                'original_height': image.shape[0],
+                'canvas_size': min(image.shape[:2]),
+                'scale': 1.0,
+                'x_offset': 0,
+                'y_offset': 0,
+                'resized_width': image.shape[1],
+                'resized_height': image.shape[0]
+            }
+    
+    def _map_landmarks_to_original(self, landmarks: np.ndarray, transform_info: dict) -> np.ndarray:
+        """
+        Map landmarks from square canvas coordinates back to original image coordinates.
+        
+        Args:
+            landmarks: Landmarks in square canvas coordinates
+            transform_info: Transformation info from make_square_canvas
+            
+        Returns:
+            Landmarks mapped to original image coordinates
+        """
+        try:
+            if len(landmarks) == 0:
+                return landmarks
+            
+            # Extract transformation parameters
+            scale = transform_info['scale']
+            x_offset = transform_info['x_offset']
+            y_offset = transform_info['y_offset']
+            
+            # Copy landmarks to avoid modifying original
+            mapped_landmarks = landmarks.copy()
+            
+            # Reverse the transformation:
+            # 1. Subtract canvas offsets
+            mapped_landmarks[:, 0] -= x_offset
+            mapped_landmarks[:, 1] -= y_offset
+            
+            # 2. Scale back to original size
+            mapped_landmarks[:, 0] /= scale
+            mapped_landmarks[:, 1] /= scale
+            
+            # Clamp coordinates to image bounds
+            mapped_landmarks[:, 0] = np.clip(mapped_landmarks[:, 0], 0, transform_info['original_width'] - 1)
+            mapped_landmarks[:, 1] = np.clip(mapped_landmarks[:, 1], 0, transform_info['original_height'] - 1)
+            
+            return mapped_landmarks
+            
+        except Exception as e:
+            self.logger.error(f"Failed to map landmarks to original coordinates: {e}")
+            return landmarks
+    
+    def _extract_with_square_image(self, square_image: np.ndarray, transform_info: dict, 
+                                  original_image: np.ndarray) -> Optional[Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]]:
+        """
+        Extract landmarks from square canvas image and map back to original coordinates.
+        
+        Args:
+            square_image: Square canvas image
+            transform_info: Transformation info for coordinate mapping
+            original_image: Original image for return
+            
+        Returns:
+            Extraction result with coordinates mapped to original image
+        """
+        try:
+            # Convert BGR to RGB (MediaPipe requirement)
+            rgb_image = cv2.cvtColor(square_image, cv2.COLOR_BGR2RGB)
+            
+            # Process image with primary model
+            results = self.face_mesh.process(rgb_image)
+            
+            if not results.multi_face_landmarks:
+                return None
+                
+            # Extract first face (assuming single face)
+            face_landmarks = results.multi_face_landmarks[0]
+            
+            # Convert to numpy array (in square canvas coordinates)
+            landmarks_array = self._landmarks_to_array(face_landmarks, square_image.shape)
+            
+            # Map landmarks back to original image coordinates
+            original_landmarks = self._map_landmarks_to_original(landmarks_array, transform_info)
+            
+            # Extract eye-specific landmarks
+            left_eye_landmarks = self._extract_eye_landmarks(original_landmarks, "left")
+            right_eye_landmarks = self._extract_eye_landmarks(original_landmarks, "right")
+            
+            # Validate extracted landmarks
+            if not self._validate_landmarks(original_landmarks, left_eye_landmarks, right_eye_landmarks):
+                return None
+                
+            return original_landmarks, left_eye_landmarks, right_eye_landmarks, original_image
+            
+        except Exception as e:
+            self.logger.debug(f"Square image extraction failed: {e}")
+            return None
+    
+    def _extract_with_fallback_model_square(self, square_image: np.ndarray, transform_info: dict,
+                                           original_image: np.ndarray) -> Optional[Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]]:
+        """
+        Extract landmarks using fallback model on square canvas.
+        
+        Args:
+            square_image: Square canvas image
+            transform_info: Transformation info for coordinate mapping
+            original_image: Original image for return
+            
+        Returns:
+            Extraction result with coordinates mapped to original image
+        """
+        try:
+            # Convert BGR to RGB
+            rgb_image = cv2.cvtColor(square_image, cv2.COLOR_BGR2RGB)
+            
+            # Process with fallback model
+            results = self.face_mesh_fallback.process(rgb_image)
+            
+            if not results.multi_face_landmarks:
+                return None
+                
+            # Extract first face
+            face_landmarks = results.multi_face_landmarks[0]
+            
+            # Convert to numpy array (in square canvas coordinates)
+            landmarks_array = self._landmarks_to_array(face_landmarks, square_image.shape)
+            
+            # Map landmarks back to original image coordinates
+            original_landmarks = self._map_landmarks_to_original(landmarks_array, transform_info)
+            
+            # Extract eye-specific landmarks
+            left_eye_landmarks = self._extract_eye_landmarks(original_landmarks, "left")
+            right_eye_landmarks = self._extract_eye_landmarks(original_landmarks, "right")
+            
+            # More lenient validation for fallback
+            if not self._validate_landmarks_lenient(original_landmarks, left_eye_landmarks, right_eye_landmarks):
+                return None
+                
+            return original_landmarks, left_eye_landmarks, right_eye_landmarks, original_image
+            
+        except Exception as e:
+            self.logger.debug(f"Fallback model with square image failed: {e}")
+            return None
