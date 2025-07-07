@@ -1,27 +1,88 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Prediction Results</title>
+    <title>Nhân Tướng Học</title>
     <link rel="stylesheet" href="/static/css/homestyle.css">
 </head>
 <body>
-  
-    <h1>Face Feature Analysis</h1>
-    <p><strong>{{ faceshape_result }}</strong></p>
-    <p><strong>{{ lipshape_result }}</strong></p>
-    <p><strong>{{ noseshape_result }}</strong></p>
-    <p><strong>{{ foreheadshape_result }}</strong></p>
-    <p><strong>{{ eyesshape_result }}</strong></p>
+    <div class="container">
+        <div class="header-section">
+            <h1>Kết Quả Xem Tướng</h1>
+            <div class="mystical-symbols">
+                <span>✦</span>
+                <span>Khuôn Mặt Tiết Lộ Con Người</span>
+                <span>✦</span>
+            </div>
+        </div>
 
-    <h2>Result:</h2>
-    <p>{{ gemini_prediction | safe }}</p> 
-    <a href="/home">
-        <button style="padding: 10px 20px; background-color: #8b0000; color: white; border: none; cursor: pointer;">
-            Go to Home
-        </button>
-    </a>
+        <div class="results-container">
+            <h2>🔮 Phân Tích Đặc Điểm Khuôn Mặt</h2>
+            
+            <!-- Balanced Feature Layout -->
+            <div class="features-balanced-grid">
+                <!-- Top Row - Eyes and Forehead -->
+                <div class="feature-analysis">
+                    <p><strong>Hình Dáng Mắt:</strong> {{ eyesshape_result }}</p>
+                </div>
+                
+                <div class="feature-analysis">
+                    <p><strong>Hình Dáng Trán:</strong> {{ foreheadshape_result }}</p>
+                </div>
+                
+                <!-- Center - Face Shape (Prominent) -->
+                <div class="feature-analysis feature-center">
+                    <p><strong>Hình Dáng Mặt:</strong> {{ faceshape_result }}</p>
+                </div>
+                
+                <!-- Bottom Row - Nose and Lips -->
+                <div class="feature-analysis">
+                    <p><strong>Hình Dáng Mũi:</strong> {{ noseshape_result }}</p>
+                </div>
+                
+                <div class="feature-analysis">
+                    <p><strong>Hình Dáng Môi:</strong> {{ lipshape_result }}</p>
+                </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <h2>🌟 Khuôn Mặt Bạn Nói Lên Điều Gì?</h2>
+            <div class="prediction-result">
+                <p>{{ gemini_prediction | safe }}</p>
+            </div>
+
+            <div style="text-align: center; margin-top: 3rem;">
+                <a href="/home">
+                    <button>Bắt Đầu Xem Tướng Mới</button>
+                </a>
+            </div>
+
+            <div class="mystical-symbols" style="margin-top: 2rem;">
+                <span>✦</span>
+                <span>Nhân Tướng Học đã tiết lộ con đường của bạn</span>
+                <span>✦</span>
+            </div>
+        </div>
+
+        <div class="footer">
+            <div class="divider"></div>
+            <p>© 2025 Nhân Tướng Học. Bảo lưu mọi quyền.</p>
+            <p>Trí tuệ cổ xưa gặp gỡ hiểu biết hiện đại</p>
+            <div class="mystical-symbols">
+                <span>☯</span>
+                <span>Cân Bằng</span>
+                <span>•</span>
+                <span>Hài Hòa</span>
+                <span>•</span>
+                <span>Trí Tuệ</span>
+                <span>☯</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Load main script -->
     <script src="/static/js/homescript.js"></script>
 </body>
 </html>

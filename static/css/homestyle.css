@@ -1,86 +1,720 @@
+/* I Ching Physiognomy Styles */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Crimson+Text:wght@400;600;700&display=swap');
+
+/* Reset and Base Styles */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
 body {
-    font-family: 'SimSun', '宋体', serif;
-    background-color: #f8f3e8;
-    color: #5a3921;
-    max-width: 800px;
+    font-family: 'Inter', sans-serif;
+    background-image: url('https://images.pexels.com/photos/1103970/pexels-photo-1103970.jpeg?auto=compress&cs=tinysrgb&w=1920&h=1080&fit=crop');
+    background-size: cover;
+    background-attachment: fixed;
+    background-position: center;
+    min-height: 100vh;
+    color: #fef3c7;
+    position: relative;
+}
+
+body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.8) 0%, rgba(30, 41, 59, 0.7) 50%, rgba(146, 64, 14, 0.6) 100%);
+    backdrop-filter: blur(2px);
+    z-index: -1;
+}
+
+/* Container */
+.container {
+    max-width: 1200px;
     margin: 0 auto;
-    padding: 20px;
-    background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" opacity="0.1"><path d="M0 10 L10 0 L20 10 L30 0 L40 10 L50 0 L60 10 L70 0 L80 10 L90 0 L100 10 L100 20 L90 30 L100 40 L90 50 L100 60 L90 70 L100 80 L90 90 L100 100 L0 100 Z" fill="%235a3921"/></svg>');
+    padding: 2rem;
+    position: relative;
+    z-index: 10;
 }
 
-h1, h2 {
-    color: #8b0000;
+/* Typography */
+h1 {
+    font-family: 'Crimson Text', serif;
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    font-weight: 700;
     text-align: center;
-    border-bottom: 2px solid #8b0000;
-    padding-bottom: 10px;
+    margin: 2rem 0;
+    background: linear-gradient(135deg, #fbbf24, #f59e0b, #d97706);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: 0 0 30px rgba(251, 191, 36, 0.3);
+    line-height: 1.2;
 }
 
+h2 {
+    font-family: 'Crimson Text', serif;
+    font-size: 2rem;
+    font-weight: 600;
+    color: #fbbf24;
+    margin: 2rem 0 1rem 0;
+    text-align: center;
+}
+
+p {
+    line-height: 1.6;
+    margin-bottom: 1rem;
+    color: rgba(254, 243, 199, 0.9);
+}
+
+/* Glass Card Effect */
+.glass-card {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(251, 191, 36, 0.2);
+    border-radius: 1rem;
+    padding: 2rem;
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+    margin: 2rem auto;
+    max-width: 600px;
+}
+
+/* Image Preview Styles */
+.image-preview-container {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(251, 191, 36, 0.2);
+    border-radius: 1rem;
+    padding: 2rem;
+    margin: 2rem auto;
+    max-width: 400px;
+    text-align: center;
+    display: none;
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+}
+
+.image-preview-container.show {
+    display: block;
+    animation: fadeInScale 0.5s ease-out;
+}
+
+@keyframes fadeInScale {
+    0% {
+        opacity: 0;
+        transform: scale(0.9) translateY(20px);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+.image-preview {
+    width: 100%;
+    max-width: 300px;
+    height: auto;
+    border-radius: 0.75rem;
+    border: 2px solid rgba(251, 191, 36, 0.3);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+    transition: all 0.3s ease;
+}
+
+.image-preview:hover {
+    transform: scale(1.05);
+    border-color: rgba(251, 191, 36, 0.5);
+    box-shadow: 0 15px 35px rgba(251, 191, 36, 0.2);
+}
+
+.image-preview-label {
+    color: #fbbf24;
+    font-size: 1.1rem;
+    font-weight: 500;
+    margin-bottom: 1rem;
+    font-family: 'Crimson Text', serif;
+}
+
+.remove-image-btn {
+    background: linear-gradient(135deg, #dc2626, #b91c1c);
+    color: white;
+    border: none;
+    padding: 0.5rem 1rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+    border-radius: 1rem;
+    cursor: pointer;
+    margin-top: 1rem;
+    transition: all 0.3s ease;
+}
+
+.remove-image-btn:hover {
+    background: linear-gradient(135deg, #b91c1c, #991b1b);
+    transform: translateY(-1px);
+}
+
+/* Form Styles */
 form {
-    background: white;
-    padding: 30px;
-    border: 1px solid #d4a76a;
-    border-radius: 5px;
-    box-shadow: 0 0 15px rgba(0,0,0,0.1);
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(251, 191, 36, 0.2);
+    border-radius: 1rem;
+    padding: 3rem;
+    margin: 2rem auto;
+    max-width: 600px;
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+form::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(251, 191, 36, 0.1), transparent);
+    animation: shimmer 3s infinite;
+}
+
+@keyframes shimmer {
+    0% { left: -100%; }
+    100% { left: 100%; }
 }
 
 label {
-    font-size: 18px;
     display: block;
-    margin-bottom: 10px;
+    font-size: 1.2rem;
+    font-weight: 500;
+    margin-bottom: 1.5rem;
+    color: #fbbf24;
+    font-family: 'Crimson Text', serif;
+}
+
+/* Custom File Input Styles */
+.file-input-wrapper {
+    position: relative;
+    display: block;
+    width: 100%;
+    margin-bottom: 2rem;
 }
 
 input[type="file"] {
-    margin-bottom: 20px;
+    position: absolute;
+    opacity: 0;
     width: 100%;
+    height: 100%;
+    cursor: pointer;
+    z-index: 2;
 }
 
+.file-input-display {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 1.5rem;
+    border: 2px dashed rgba(251, 191, 36, 0.4);
+    border-radius: 0.75rem;
+    background: rgba(30, 41, 59, 0.3);
+    color: #fef3c7;
+    font-size: 1.1rem;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    min-height: 70px;
+    position: relative;
+}
+
+.file-input-display::before {
+    content: '📁';
+    font-size: 1.8rem;
+    margin-right: 0.75rem;
+}
+
+.file-input-display .file-text {
+    font-weight: 500;
+    letter-spacing: 0.5px;
+}
+
+.file-input-wrapper:hover .file-input-display {
+    border-color: rgba(251, 191, 36, 0.6);
+    background: rgba(255, 255, 255, 0.05);
+    transform: scale(1.02);
+}
+
+.file-input-wrapper.has-file .file-input-display {
+    border-color: #fbbf24;
+    background: rgba(251, 191, 36, 0.1);
+    box-shadow: 0 0 20px rgba(251, 191, 36, 0.3);
+}
+
+.file-input-wrapper.has-file .file-input-display::before {
+    content: '✅';
+}
+
+.file-input-wrapper.has-file .file-input-display .file-text {
+    color: #fbbf24;
+    font-weight: 600;
+}
+
+/* Button Styles */
 button {
-    background-color: #8b0000;
+    background: linear-gradient(135deg, #fbbf24, #f59e0b);
     color: white;
     border: none;
-    padding: 10px 20px;
-    font-size: 16px;
+    padding: 1rem 2.5rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+    border-radius: 2rem;
     cursor: pointer;
-    width: 100%;
-    transition: background-color 0.3s;
+    transition: all 0.3s ease;
+    box-shadow: 0 10px 25px rgba(251, 191, 36, 0.2);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    position: relative;
+    overflow: hidden;
 }
 
 button:hover {
-    background-color: #6b0000;
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    transform: translateY(-2px);
+    box-shadow: 0 15px 35px rgba(251, 191, 36, 0.4);
 }
 
-#results {
-    margin-top: 30px;
-    padding: 20px;
-    background: white;
-    border: 1px solid #d4a76a;
+button:active {
+    transform: translateY(0);
 }
 
+/* Go to Home Button */
+a button {
+    background: linear-gradient(135deg, #dc2626, #b91c1c);
+    margin-top: 2rem;
+}
+
+a button:hover {
+    background: linear-gradient(135deg, #b91c1c, #991b1b);
+    box-shadow: 0 15px 35px rgba(220, 38, 38, 0.4);
+}
+
+/* 👁️ MYSTICAL EYE LOADING STYLES - NEW! */
 #loading {
     position: fixed;
     top: 0;
     left: 0;
     width: 100%;
     height: 100%;
-    background: rgba(0, 0, 0, 0.5);  
-    display: flex;
+    background: rgba(15, 23, 42, 0.95);
+    display: none;
     justify-content: center;
     align-items: center;
-    z-index: 9999;  
-    visibility: hidden; 
+    z-index: 9999;
+    backdrop-filter: blur(10px);
 }
 
-.spinner {
-    border: 4px solid rgba(0, 0, 0, 0.1);
-    border-top: 4px solid #fff;
+.mystical-eye-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.mystical-eye {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2rem;
+}
+
+.eye-outer {
+    width: 120px;
+    height: 80px;
+    background: linear-gradient(135deg, rgba(251, 191, 36, 0.2), rgba(251, 191, 36, 0.1));
+    border-radius: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid rgba(251, 191, 36, 0.4);
+    box-shadow: 0 0 30px rgba(251, 191, 36, 0.3);
+    position: relative;
+    overflow: hidden;
+}
+
+.eye-inner {
+    width: 90px;
+    height: 60px;
+    background: radial-gradient(circle, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.8));
+    border-radius: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(251, 191, 36, 0.3);
+}
+
+.eye-pupil {
+    width: 30px;
+    height: 30px;
+    background: radial-gradient(circle, #1e293b, #0f172a);
     border-radius: 50%;
-    width: 50px;
-    height: 50px;
-    animation: spin 2s linear infinite;
+    position: relative;
+    border: 2px solid rgba(251, 191, 36, 0.6);
+    box-shadow: 0 0 15px rgba(251, 191, 36, 0.4);
 }
 
+.eye-shine {
+    width: 8px;
+    height: 8px;
+    background: rgba(251, 191, 36, 0.9);
+    border-radius: 50%;
+    position: absolute;
+    top: 6px;
+    left: 8px;
+    box-shadow: 0 0 10px rgba(251, 191, 36, 0.8);
+}
+
+.eye-text {
+    color: #fbbf24;
+    font-size: 1.2rem;
+    font-weight: 500;
+    font-family: 'Crimson Text', serif;
+    text-align: center;
+    letter-spacing: 1px;
+    text-shadow: 0 0 10px rgba(251, 191, 36, 0.5);
+}
+
+/* Eye blinking effect */
+.eye-outer::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 50%;
+    background: linear-gradient(135deg, rgba(251, 191, 36, 0.1), transparent);
+    border-radius: 60px 60px 0 0;
+    z-index: 1;
+}
+
+.eye-outer::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 50%;
+    background: linear-gradient(45deg, rgba(251, 191, 36, 0.1), transparent);
+    border-radius: 0 0 60px 60px;
+    z-index: 1;
+}
+
+/* Old spinner styles for fallback */
+.spinner {
+    width: 60px;
+    height: 60px;
+    border: 4px solid rgba(251, 191, 36, 0.3);
+    border-top: 4px solid #fbbf24;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    box-shadow: 0 0 30px rgba(251, 191, 36, 0.5);
+}
 
 @keyframes spin {
     0% { transform: rotate(0deg); }
     100% { transform: rotate(360deg); }
+}
+
+/* Results Page Styles */
+.results-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+/* Balanced Features Grid Layout */
+.features-balanced-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto auto;
+    gap: 1.5rem;
+    margin: 2rem 0;
+    max-width: 700px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* Center the Face Shape box */
+.feature-center {
+    grid-column: 1 / -1;
+    max-width: 400px;
+    margin: 0 auto;
+    position: relative;
+}
+
+.feature-center::before {
+    content: '';
+    position: absolute;
+    top: -5px;
+    left: -5px;
+    right: -5px;
+    bottom: -5px;
+    background: linear-gradient(45deg, rgba(251, 191, 36, 0.3), rgba(251, 191, 36, 0.1));
+    border-radius: 1.2rem;
+    z-index: -1;
+    animation: glow-pulse 3s ease-in-out infinite;
+}
+
+@keyframes glow-pulse {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 0.8; }
+}
+
+.feature-analysis {
+    background: rgba(30, 41, 59, 0.3);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(251, 191, 36, 0.2);
+    border-radius: 1rem;
+    padding: 1.5rem;
+    transition: all 0.3s ease;
+    text-align: center;
+}
+
+.feature-analysis:hover {
+    transform: scale(1.02);
+    border-color: rgba(251, 191, 36, 0.4);
+    background: rgba(30, 41, 59, 0.4);
+}
+
+.feature-analysis p {
+    font-size: 1.1rem;
+    margin: 0.5rem 0;
+}
+
+.feature-analysis strong {
+    color: #fbbf24;
+    font-weight: 600;
+}
+
+/* Prediction Result */
+.prediction-result {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(251, 191, 36, 0.3);
+    border-radius: 1rem;
+    padding: 2rem;
+    margin: 2rem 0;
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+}
+
+.prediction-result p {
+    font-size: 1.2rem;
+    line-height: 1.8;
+    text-align: justify;
+}
+
+/* Yin Yang Symbol - COMPLETELY REWRITTEN */
+.yin-yang {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto 2rem auto;
+    position: relative;
+    border-radius: 50%;
+    background: linear-gradient(to right, #1e293b 50%, #fbbf24 50%);
+    animation: spin-slow 20s linear infinite;
+    box-shadow: 0 0 30px rgba(251, 191, 36, 0.4);
+    display: block;
+}
+
+.yin-yang::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 40px;
+    height: 40px;
+    background: #1e293b;
+    border-radius: 50%;
+    transform: translateX(-50%);
+    border: 20px solid #fbbf24;
+    box-sizing: border-box;
+}
+
+.yin-yang::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 40px;
+    height: 40px;
+    background: #fbbf24;
+    border-radius: 50%;
+    transform: translateX(-50%);
+    border: 20px solid #1e293b;
+    box-sizing: border-box;
+}
+
+@keyframes spin-slow {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Floating Animation */
+.float {
+    animation: float 6s ease-in-out infinite;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+}
+
+/* Fade In Animation */
+.fade-in {
+    animation: fadeIn 0.7s ease-out;
+}
+
+@keyframes fadeIn {
+    0% { opacity: 0; transform: translateY(20px); }
+    100% { opacity: 1; transform: translateY(0); }
+}
+
+/* Floating symbols */
+.floating-symbol {
+    user-select: none;
+    animation: float-gentle 8s ease-in-out infinite;
+}
+
+@keyframes float-gentle {
+    0%, 100% { transform: translateY(0px) rotate(0deg); }
+    50% { transform: translateY(-20px) rotate(180deg); }
+}
+
+/* Mystical particles */
+.mystical-particle {
+    animation: particle-float 6s ease-in-out infinite;
+}
+
+@keyframes particle-float {
+    0%, 100% { opacity: 0; transform: scale(0); }
+    50% { opacity: 0.8; transform: scale(1); }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .container {
+        padding: 1rem;
+    }
+    
+    form, .glass-card, .image-preview-container {
+        padding: 1.5rem;
+        margin: 1rem;
+    }
+    
+    h1 {
+        font-size: 2.5rem;
+    }
+    
+    .yin-yang {
+        width: 60px;
+        height: 60px;
+    }
+    
+    .yin-yang::before,
+    .yin-yang::after {
+        width: 30px;
+        height: 30px;
+        border-width: 15px;
+    }
+    
+    /* Mobile: Stack features vertically */
+    .features-balanced-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+    
+    .feature-center {
+        order: -1; /* Move Face Shape to top on mobile */
+    }
+    
+    .image-preview-container {
+        max-width: 300px;
+    }
+    
+    .image-preview {
+        max-width: 250px;
+    }
+    
+    .file-input-display {
+        padding: 1.25rem;
+        font-size: 1rem;
+    }
+    
+    .file-input-display::before {
+        font-size: 1.5rem;
+    }
+    
+    /* Mobile eye adjustments */
+    .eye-outer {
+        width: 100px;
+        height: 70px;
+    }
+    
+    .eye-inner {
+        width: 75px;
+        height: 50px;
+    }
+    
+    .eye-pupil {
+        width: 25px;
+        height: 25px;
+    }
+    
+    .eye-shine {
+        width: 6px;
+        height: 6px;
+        top: 5px;
+        left: 6px;
+    }
+    
+    .eye-text {
+        font-size: 1rem;
+    }
+}
+
+/* Mystical Decorative Elements */
+.divider {
+    width: 100px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(251, 191, 36, 0.5), transparent);
+    margin: 2rem auto;
+    border-radius: 1px;
+}
+
+.mystical-symbols {
+    text-align: center;
+    margin: 2rem 0;
+    color: rgba(251, 191, 36, 0.6);
+    font-size: 0.9rem;
+}
+
+.mystical-symbols span {
+    margin: 0 0.5rem;
+}
+
+/* Header with Yin Yang */
+.header-section {
+    text-align: center;
+    margin: 2rem 0 4rem 0;
+}
+
+/* Footer */
+.footer {
+    text-align: center;
+    margin-top: 4rem;
+    padding: 2rem;
+    color: rgba(254, 243, 199, 0.5);
+    font-size: 0.9rem;
+}
+
+.footer p {
+    margin: 0.5rem 0;
 }
