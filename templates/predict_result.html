@@ -1,88 +1,85 @@
-<!DOCTYPE html>
-<html lang="vi">
+ <!DOCTYPE html>
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Nhân Tướng Học</title>
-    <link rel="stylesheet" href="/static/css/homestyle.css">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Your Sacred Reading - I Ching Physiognomy</title>
+    <link rel="stylesheet" href="/static/css/predict_result.css" />
 </head>
 <body>
     <div class="container">
+        <!-- Header -->
         <div class="header-section">
-            <h1>Kết Quả Xem Tướng</h1>
+            <h3>&#8880; Tướng số của bạn &#8881;</h3>
             <div class="mystical-symbols">
-                <span>✦</span>
-                <span>Khuôn Mặt Tiết Lộ Con Người</span>
-                <span>✦</span>
+                <span>✦✦✦✦✦✦✦✦✦✦✦✦✦✦✦✦</span>
             </div>
         </div>
 
+        <!-- Feature Results -->
         <div class="results-container">
-            <h2>🔮 Phân Tích Đặc Điểm Khuôn Mặt</h2>
-            
-            <!-- Balanced Feature Layout -->
-            <div class="features-balanced-grid">
-                <!-- Top Row - Eyes and Forehead -->
-                <div class="feature-analysis">
-                    <p><strong>Hình Dáng Mắt:</strong> {{ eyesshape_result }}</p>
-                </div>
-                
-                <div class="feature-analysis">
-                    <p><strong>Hình Dáng Trán:</strong> {{ foreheadshape_result }}</p>
-                </div>
-                
-                <!-- Center - Face Shape (Prominent) -->
-                <div class="feature-analysis feature-center">
-                    <p><strong>Hình Dáng Mặt:</strong> {{ faceshape_result }}</p>
-                </div>
-                
-                <!-- Bottom Row - Nose and Lips -->
-                <div class="feature-analysis">
-                    <p><strong>Hình Dáng Mũi:</strong> {{ noseshape_result }}</p>
-                </div>
-                
-                <div class="feature-analysis">
-                    <p><strong>Hình Dáng Môi:</strong> {{ lipshape_result }}</p>
-                </div>
+            <h4>🔮 Kết quả phân tích khuôn mặt</h4>
+
+            <div class="feature-analysis">
+                <p><strong>🧑‍🦱</strong> {{faceshape_result}}</p>
+            </div>
+
+            <div class="feature-analysis">
+                <p><strong>👁️</strong> {{eyesshape_result}}</p>
+            </div>
+
+            <div class="feature-analysis">
+                <p><strong>👃</strong> {{noseshape_result}}</p>
+            </div>
+
+            <div class="feature-analysis">
+                <p><strong>👄</strong> {{lipshape_result}}</p>
+            </div>
+
+            <div class="feature-analysis">
+                <p><strong>👤</strong> {{foreheadshape_result}}</p>
             </div>
 
             <div class="divider"></div>
 
-            <h2>🌟 Khuôn Mặt Bạn Nói Lên Điều Gì?</h2>
+            <!-- Gemini Prediction -->
+            <h2>🌟 Định mệnh của bạn</h2>
             <div class="prediction-result">
-                <p>{{ gemini_prediction | safe }}</p>
+                <p>{{gemini_prediction | safe}}</p>
             </div>
 
+            <!-- Navigation Button -->
             <div style="text-align: center; margin-top: 3rem;">
                 <a href="/home">
-                    <button>Bắt Đầu Xem Tướng Mới</button>
+                    <button> Home </button>
                 </a>
             </div>
 
+            <!-- Closing Symbols -->
             <div class="mystical-symbols" style="margin-top: 2rem;">
                 <span>✦</span>
-                <span>Nhân Tướng Học đã tiết lộ con đường của bạn</span>
+                <span>Nhân tướng học với trí tuệ nhân tạo đã tiết lộ con đường của bạn. Chúc bạn xem tướng vui vẻ!</span>
                 <span>✦</span>
             </div>
         </div>
 
+        <!-- Footer -->
         <div class="footer">
             <div class="divider"></div>
-            <p>© 2025 Nhân Tướng Học. Bảo lưu mọi quyền.</p>
-            <p>Trí tuệ cổ xưa gặp gỡ hiểu biết hiện đại</p>
+            <p>© 2024 Nhân tướng học với trí tuệ nhân tạo. Bảo lưu mọi quyền.</p>
+            <p>Khi nghệ thuật cổ xưa kết hợp với trí tuệ hiện đại</p>
             <div class="mystical-symbols">
                 <span>☯</span>
-                <span>Cân Bằng</span>
+                <span>Cân bàng</span>
                 <span>•</span>
-                <span>Hài Hòa</span>
+                <span>Hài hòa</span>
                 <span>•</span>
-                <span>Trí Tuệ</span>
+                <span>Trí tuệ</span>
                 <span>☯</span>
             </div>
         </div>
     </div>
 
-    <!-- Load main script -->
-    <script src="/static/js/homescript.js"></script>
+    <script src="/static/js/homescript_new.js"></script>
 </body>
-</html>
+</html>  

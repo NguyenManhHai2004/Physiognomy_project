@@ -23,9 +23,9 @@ project_root = Path(__file__).parent.parent.parent
 sys.path.insert(0, str(project_root))
 
 from .landmark_extractor import LandmarkExtractor
-from .eye_direction import EyeDirectionClassifier
+from .eye_shape import EyeShapeClassifier, EyeShapeThresholds
+from .eye_direction import EyeDirectionClassifier, EyeDirectionThresholds
 from .eye_spacing import EyeSpacingClassifier, EyeSpacingThresholds
-from .eye_size import EyeSizeClassifier, EyeSizeThresholds
 from config.threshold_manager import ThresholdManager
 
 
@@ -48,7 +48,8 @@ class AnalysisConfig:
     debug_output_dir: str = "./debug_output"
     
     # Threshold overrides (DEPRECATED)
-    direction_thresholds: Optional[Dict] = None
+    shape_thresholds: Optional[EyeShapeThresholds] = None
+    direction_thresholds: Optional[EyeDirectionThresholds] = None
     spacing_thresholds: Optional[EyeSpacingThresholds] = None
 
 
@@ -97,15 +98,16 @@ class EyeGeometryAnalyzer:
                                                          self.config.min_tracking_confidence)
             )
               # Initialize classifiers with shared threshold manager
+            self.shape_classifier = EyeShapeClassifier(
+                thresholds=self.config.shape_thresholds,
+                threshold_manager=self.threshold_manager
+            )
             self.direction_classifier = EyeDirectionClassifier(
+                thresholds=self.config.direction_thresholds,
                 threshold_manager=self.threshold_manager
             )
             self.spacing_classifier = EyeSpacingClassifier(
                 thresholds=self.config.spacing_thresholds,
-                threshold_manager=self.threshold_manager
-            )
-            # Add eye size classifier for accurate size classification (small/medium/big)
-            self.size_classifier = EyeSizeClassifier(
                 threshold_manager=self.threshold_manager
             )
             
@@ -129,9 +131,9 @@ class EyeGeometryAnalyzer:
     def reload_config(self):
         """Reload configuration for all components."""
         self.threshold_manager.reload()
+        self.shape_classifier.reload_config()
         self.direction_classifier.reload_config()
         self.spacing_classifier.reload_config()
-        self.size_classifier.reload_config()  # Add size classifier reload
         self.logger.info("All configurations reloaded")
         
     def analyze_image(self, image_path: Union[str, Path]) -> Dict[str, any]:
@@ -144,7 +146,7 @@ class EyeGeometryAnalyzer:
         Returns:
             Dictionary containing analysis results:
             {
-                "eye_size": "small|medium|big",
+                "eye_shape": "almond|round",
                 "eye_direction": "upturn|downturn|neutral",
                 "eye_spacing": "close-set|wide-set|neutral-set",
                 "confidence_scores": {...},
@@ -275,6 +277,7 @@ class EyeGeometryAnalyzer:
         """
         try:
             # Perform individual analyses
+            shape_result = self.shape_classifier.classify(left_eye_landmarks, right_eye_landmarks)
             direction_result = self.direction_classifier.classify(
                 left_eye_landmarks, right_eye_landmarks, face_landmarks
             )
@@ -282,28 +285,23 @@ class EyeGeometryAnalyzer:
                 left_eye_landmarks, right_eye_landmarks, face_landmarks
             )
             
-            # Eye size classification for accurate size assessment
-            size_result = self.size_classifier.classify_both_eyes(
-                left_eye_landmarks, right_eye_landmarks, face_landmarks
-            )
-            
-            # Combine results - use eye_size classification
+            # Combine results
             combined_result = {
-                "eye_size": size_result["eye_size"],  # Use size classification
+                "eye_shape": shape_result["eye_shape"],
                 "eye_direction": direction_result["eye_direction"],
                 "eye_spacing": spacing_result["eye_spacing"],
                 "confidence_scores": {
-                    "eye_size": size_result["confidence"],  # Size confidence
+                    "eye_shape": shape_result["confidence"],
                     "eye_direction": direction_result["confidence"],
                     "eye_spacing": spacing_result["confidence"],
                     "overall": self._compute_overall_confidence([
-                        size_result["confidence"],  # Use size confidence
+                        shape_result["confidence"],
                         direction_result["confidence"],
                         spacing_result["confidence"]
                     ])
                 },
                 "detailed_analysis": {
-                    "size": size_result,    # Detailed size analysis
+                    "shape": shape_result,
                     "direction": direction_result,
                     "spacing": spacing_result
                 },
@@ -428,7 +426,7 @@ class EyeGeometryAnalyzer:
             
             # Prepare text lines
             lines = [
-                f"Size: {analysis_result['eye_size']}",
+                f"Shape: {analysis_result['eye_shape']}",
                 f"Direction: {analysis_result['eye_direction']}",
                 f"Spacing: {analysis_result['eye_spacing']}",
                 f"Confidence: {analysis_result['confidence_scores']['overall']:.2f}"
@@ -466,11 +464,11 @@ class EyeGeometryAnalyzer:
             Error result dictionary
         """
         return {
-            "eye_size": "unknown",
+            "eye_shape": "unknown",
             "eye_direction": "unknown", 
             "eye_spacing": "unknown",
             "confidence_scores": {
-                "eye_size": 0.0,
+                "eye_shape": 0.0,
                 "eye_direction": 0.0,
                 "eye_spacing": 0.0,
                 "overall": 0.0

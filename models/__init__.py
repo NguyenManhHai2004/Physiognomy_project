@@ -20,19 +20,6 @@ except ImportError:
     predict_foreheadshape = None
 
 try:
-    from .eyesshape import (
-        predict_eyesshape,
-        get_service_health
-    )
+    from .eyesshape import predict_eyesshape
 except ImportError:
     predict_eyesshape = None
-    get_service_health = None
-
-__all__ = [
-    "predict_faceshape",
-    "predict_lipshape",
-    "predict_noseshape",
-    "predict_foreheadshape",
-    "predict_eyesshape",
-    "get_service_health"
-]

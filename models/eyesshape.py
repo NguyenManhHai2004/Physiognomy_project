@@ -1,423 +1,167 @@
 """
-Production-Ready Eyes Analysis Service
+Eyes Analysis Service - Combined Module 1 & 2
 
-Combines Module 1 (Eye Geometry) + Module 2 (Eyelid Classification) with true parallel execution.
-Maps 4 attributes to Vietnamese eye types using real trained ML models.
+This module provides comprehensive eye analysis functionality combining:
+- Module 1: Eye Geometry Analysis (eye_direction, eye_shape, eye_spacing)
+- Module 2: Eyelid Classification (eyelid_type)
 
-Features:
-- True parallel execution with ThreadPoolExecutor
-- Dependency injection         
-- Thread-safe lazy initialization  
-- Real ML models only (no fallback mechanisms)
-- FastAPI-compatible
+Returns structured JSON response with all 4 key attributes.
 """
 
 import logging
 import json
-import time
 from pathlib import Path
-from typing import Dict, Any, Optional, Union
-from concurrent.futures import ThreadPoolExecutor, as_completed
-from functools import lru_cache
-import threading
+from typing import Dict, Any, Optional
 
-# Configure module logger
-logger = logging.getLogger(__name__)
+# Import Module 1: Eye Geometry Analysis
+try:
+    from .eyes_service.module1_eye_geometry.src.inference import EyeGeometryAnalyzer
+    EYE_GEOMETRY_AVAILABLE = True
+except ImportError as e:
+    logging.warning(f"Eye geometry analyzer not available: {e}")
+    EYE_GEOMETRY_AVAILABLE = False
 
-# ============================================================================
-# FAST EYE TYPE MAPPING - Lazy-loaded singleton
-# ============================================================================
+# Import Module 2: Eyelid Classification
+try:
+    from .eyes_service.module2_eyelid_classification.inference import EyelidInference
+    EYELID_CLASSIFIER_AVAILABLE = True
+except ImportError as e:
+    logging.warning(f"Eyelid classifier not available: {e}")
+    EYELID_CLASSIFIER_AVAILABLE = False
 
-class EyeTypeMapper:
-    """Thread-safe eye type mapper with lazy initialization"""
-    
-    _instance = None
-    _lock = threading.Lock()
-    
-    def __new__(cls):
-        if cls._instance is None:
-            with cls._lock:
-                if cls._instance is None:
-                    cls._instance = super().__new__(cls)
-                    cls._instance._initialized = False
-        return cls._instance
+
+class EyesAnalysisService:
+    """Combined eyes analysis service for both geometry and eyelid classification"""
     
     def __init__(self):
-        if not self._initialized:
-            self._eye_type_map: Optional[Dict[str, str]] = None
-            self._initialized = True
-    
-    def _load_mapping(self) -> None:
-        """Load eye type mapping from JSON file - thread-safe"""
-        if self._eye_type_map is not None:
-            return
-            
-        with self._lock:
-            if self._eye_type_map is not None:
-                return
-                
+        """Initialize the combined service"""
+        self.eye_geometry_analyzer = None
+        self.eyelid_classifier = None
+        
+        # Initialize eye geometry analyzer (Module 1)
+        if EYE_GEOMETRY_AVAILABLE:
             try:
-                current_dir = Path(__file__).parent
-                json_path = current_dir / "eyes_service" / "config" / "eye_type_mapping.json"
-                
-                with open(json_path, 'r', encoding='utf-8') as f:
-                    self._eye_type_map = json.load(f)
-                logger.info(f"✅ Loaded {len(self._eye_type_map)} eye type mappings")
-                        
+                self.eye_geometry_analyzer = EyeGeometryAnalyzer()
+                logging.info("Eye geometry analyzer initialized successfully")
             except Exception as e:
-                logger.error(f"❌ Failed to load eye type mapping: {e}")
-                self._eye_type_map = {}
-    
-    @lru_cache(maxsize=128)
-    def lookup_eye_type(self, eye_direction: str, eye_size: str, eye_spacing: str, eyelid_type: str) -> str:
-        """Fast O(1) lookup with caching"""
-        if self._eye_type_map is None:
-            self._load_mapping()
-            
-        if not self._eye_type_map:
-            return "Unknown"
-            
-        key = f"{eye_direction}|{eye_size}|{eye_spacing}|{eyelid_type}"
-        return self._eye_type_map.get(key, "Unknown")
-
-def get_eye_mapper() -> EyeTypeMapper:
-    """Get the singleton eye type mapper instance"""
-    return EyeTypeMapper()
-
-# ============================================================================
-# MODULE IMPORTS - Clean and Efficient  
-# ============================================================================
-
-# Lazy imports to prevent FastAPI startup issues
-_module1_analyzer = None
-_module2_classifier = None
-_import_lock = threading.Lock()
-
-def _get_module1_analyzer():
-    """Lazy import and initialization of Module 1 Eye Geometry Analyzer"""
-    global _module1_analyzer
-    if _module1_analyzer is None:
-        with _import_lock:
-            if _module1_analyzer is None:
-                try:
-                    from .eyes_service.module1_eye_geometry.src.inference import EyeGeometryAnalyzer
-                    _module1_analyzer = EyeGeometryAnalyzer()
-                    logger.info("✅ Module 1 Eye Geometry Analyzer initialized")
-                except Exception as e:
-                    logger.error(f"❌ Failed to initialize Module 1: {e}")
-                    _module1_analyzer = None
-    return _module1_analyzer
-
-def _get_module2_classifier():
-    """Lazy import and initialization of Module 2 Eyelid Classifier - REAL MODEL ONLY"""
-    global _module2_classifier
-    if _module2_classifier is None:
-        with _import_lock:
-            if _module2_classifier is None:
-                try:
-                    import sys
-                    import importlib.util
-                    
-                    current_dir = Path(__file__).parent
-                    module2_dir = current_dir / "eyes_service" / "module2_eyelid_classification"
-                    
-                    # Simple path addition - only what's needed
-                    if str(module2_dir) not in sys.path:
-                        sys.path.insert(0, str(module2_dir))
-                    
-                    # Load inference module with minimal dependency injection
-                    inference_path = module2_dir / "inference.py"
-                    spec = importlib.util.spec_from_file_location("eyelid_inference", inference_path)
-                    inference_module = importlib.util.module_from_spec(spec)
-                    
-                    # Only inject what's absolutely necessary for inference.py to work
-                    import sys as sys_mod
-                    import logging as logging_mod
-                    
-                    # Import and inject the three main dependencies using absolute paths
-                    # Import EyelidClassifier directly
-                    eyelid_classifier_path = module2_dir / "models" / "eyelid_classifier.py"
-                    eyelid_spec = importlib.util.spec_from_file_location("eyelid_classifier", eyelid_classifier_path)
-                    eyelid_module = importlib.util.module_from_spec(eyelid_spec)
-                    eyelid_spec.loader.exec_module(eyelid_module)
-                    EyelidClassifier = eyelid_module.EyelidClassifier
-                    
-                    # Import EyeCropper directly  
-                    eye_cropper_path = module2_dir / "utils" / "eye_cropper.py"
-                    eye_cropper_spec = importlib.util.spec_from_file_location("eye_cropper", eye_cropper_path)
-                    eye_cropper_module = importlib.util.module_from_spec(eye_cropper_spec)
-                    eye_cropper_spec.loader.exec_module(eye_cropper_module)
-                    EyeCropper = eye_cropper_module.EyeCropper
-                    
-                    # Import Config directly from module2's configs
-                    config_path = module2_dir / "configs" / "config.py"
-                    config_spec = importlib.util.spec_from_file_location("module2_config", config_path)
-                    config_module = importlib.util.module_from_spec(config_spec)
-                    config_spec.loader.exec_module(config_module)
-                    Config = config_module.Config
-                    
-                    # Inject into inference module
-                    inference_module.EyelidClassifier = EyelidClassifier
-                    inference_module.EyeCropper = EyeCropper
-                    inference_module.Config = Config
-                    inference_module.sys = sys_mod
-                    inference_module.logging = logging_mod
-                    
-                    # Add basic required imports
-                    import torch
-                    import numpy as np
-                    import cv2
-                    from PIL import Image
-                    
-                    inference_module.torch = torch
-                    inference_module.np = np
-                    inference_module.cv2 = cv2
-                    inference_module.Image = Image
-                    
-                    # Execute the inference module
-                    spec.loader.exec_module(inference_module)
-                    EyelidInference = inference_module.EyelidInference
-                    
-                    # Find checkpoint
-                    checkpoint_dir = module2_dir / "saved_models"
-                    checkpoint_path = checkpoint_dir / "eyelid_classifier_best.ckpt"
-                    
-                    if not checkpoint_path.exists():
-                        checkpoint_files = list(checkpoint_dir.glob("*.ckpt"))
-                        if checkpoint_files:
-                            checkpoint_path = checkpoint_files[0]
-                            logger.info(f"📁 Using checkpoint: {checkpoint_path.name}")
-                        else:
-                            logger.error("❌ No checkpoint files found")
-                            raise FileNotFoundError("No model checkpoints available")
-                    
-                    # Initialize classifier
-                    _module2_classifier = EyelidInference(
-                        model_path=str(checkpoint_path),
-                        device="auto",
-                        confidence_threshold=0.5
-                    )
-                    logger.info("✅ Module 2 Eyelid Classifier initialized successfully")
-                    
-                except Exception as e:
-                    logger.error(f"❌ Failed to initialize Module 2: {e}")
-                    logger.error("💥 NO FALLBACK - Service will not provide eyelid analysis")
-                    _module2_classifier = None
-                    
-    return _module2_classifier
-
-# ============================================================================
-# PARALLEL ANALYSIS FUNCTIONS
-# ============================================================================
-
-def analyze_eye_geometry_parallel(image_path: str) -> Dict[str, Optional[str]]:
-    """
-    Analyze eye geometry using Module 1 with parallel sub-component execution
-    
-    Args:
-        image_path: Path to the input image
-        
-    Returns:
-        Dict with eye_direction, eye_size, eye_spacing
-    """
-    try:
-        analyzer = _get_module1_analyzer()
-        if analyzer is None:
-            logger.error("❌ Module 1 analyzer not available")
-            return {"eye_direction": None, "eye_size": None, "eye_spacing": None}
-        
-        # Run the full analysis
-        result = analyzer.analyze_image(image_path)
-        
-        if result and isinstance(result, dict):
-            # Extract the main attributes directly from the result
-            # Module 1 returns: {"eye_direction": "...", "eye_size": "...", "eye_spacing": "...", ...}
-            direction = result.get("eye_direction")
-            size = result.get("eye_size")  
-            spacing = result.get("eye_spacing")
-            error = result.get("error")
-            
-            # Check if we got valid results (not error state)
-            if error is None and direction != "unknown" and size != "unknown" and spacing != "unknown":
-                logger.info(f"✅ Module1 result: direction={direction}, size={size}, spacing={spacing}")
-                return {
-                    "eye_direction": direction,
-                    "eye_size": size,
-                    "eye_spacing": spacing
-                }
-            else:
-                logger.error(f"❌ Module 1 analysis returned error or unknown values: error={error}")
-                return {"eye_direction": None, "eye_size": None, "eye_spacing": None}
-        else:
-            logger.error("❌ Module 1 analysis failed - no valid result returned")
-            return {"eye_direction": None, "eye_size": None, "eye_spacing": None}
-            
-    except Exception as e:
-        logger.error(f"❌ Eye geometry analysis failed: {e}")
-        return {"eye_direction": None, "eye_size": None, "eye_spacing": None}
-
-def analyze_eyelid_parallel(image_path: str) -> Dict[str, Optional[str]]:
-    """
-    Analyze eyelid type using Module 2 (no fallback - use real model only)
-    
-    Args:
-        image_path: Path to the input image
-        
-    Returns:
-        Dict with eyelid_type
-    """
-    try:
-        classifier = _get_module2_classifier()
-        if classifier is None:
-            logger.error("❌ Module 2 classifier not available - cannot proceed without real model")
-            return {"eyelid_type": None}
-        
-        # Get overall eyelid classification using the real trained model
-        result = classifier.get_overall_eyelid_classification(image_path, include_details=False)
-        
-        if result and isinstance(result, dict):
-            prediction = result.get("eyelid_type", "")
-            confidence = result.get("confidence", 0.0)
-            
-            # Normalize the prediction to our expected format
-            if prediction == "single":
-                eyelid_type = "single_lid"
-            elif prediction == "double":
-                eyelid_type = "double_lid"
-            else:
-                logger.warning(f"⚠️ Unexpected Module 2 prediction: {prediction}")
-                eyelid_type = None
+                logging.error(f"Failed to initialize eye geometry analyzer: {e}")
+                self.eye_geometry_analyzer = None
+          # Initialize eyelid classifier (Module 2)
+        if EYELID_CLASSIFIER_AVAILABLE:
+            try:
+                # Try to initialize with automatic checkpoint loading
+                self.eyelid_classifier = EyelidInference()
                 
-            logger.info(f"✅ Module2 result: {eyelid_type} (confidence: {confidence:.3f})")
-            return {"eyelid_type": eyelid_type}
-        else:
-            logger.error("❌ Module 2 analysis failed or returned invalid results")
-            return {"eyelid_type": None}
+                # If no model was loaded automatically, try to load the available checkpoint
+                if self.eyelid_classifier.model is None:
+                    checkpoint_path = Path(__file__).parent / "eyes_service" / "module2_eyelid_classification" / "checkpoints"
+                    if checkpoint_path.exists():
+                        checkpoint_files = list(checkpoint_path.glob("*.ckpt"))
+                        if checkpoint_files:
+                            # Load the first available checkpoint
+                            best_checkpoint = checkpoint_files[0]
+                            logging.info(f"Loading checkpoint: {best_checkpoint.name}")
+                            self.eyelid_classifier.load_model(str(best_checkpoint))
+                
+                if self.eyelid_classifier.model is not None:
+                    logging.info("Eyelid classifier initialized successfully")
+                else:
+                    logging.warning("Eyelid classifier initialized but no model loaded")
+                    
+            except Exception as e:
+                logging.error(f"Failed to initialize eyelid classifier: {e}")
+                self.eyelid_classifier = None
+    
+    def analyze_eyes(self, image_path: str) -> Dict[str, Any]:
+        """
+        Perform complete eye analysis combining both modules
+        
+        Args:
+            image_path: Path to the input image
             
-    except Exception as e:
-        logger.error(f"❌ Eyelid analysis failed: {e}")
-        return {"eyelid_type": None}
+        Returns:
+            Dictionary with 4 key attributes:
+            - eye_direction: from Module 1
+            - eye_shape: from Module 1  
+            - eye_spacing: from Module 1
+            - eyelid_type: from Module 2
+        """
+        result = {
+            "eye_direction": None,
+            "eye_shape": None,
+            "eye_spacing": None,
+            "eyelid_type": None
+        }
+        
+        # Module 1: Eye Geometry Analysis
+        if self.eye_geometry_analyzer is not None:
+            try:
+                geometry_result = self.eye_geometry_analyzer.analyze_image(image_path)
+                
+                # Extract the 3 attributes from Module 1
+                result["eye_direction"] = geometry_result.get("eye_direction")
+                result["eye_shape"] = geometry_result.get("eye_shape") 
+                result["eye_spacing"] = geometry_result.get("eye_spacing")
+                
+            except Exception as e:
+                logging.error(f"Eye geometry analysis failed: {e}")
+        
+        # Module 2: Eyelid Classification
+        if self.eyelid_classifier is not None:
+            try:
+                eyelid_result = self.eyelid_classifier.predict(image_path)
+                
+                # Convert the prediction to standard format
+                # Module 2 returns: {'prediction': 'single' or 'double', ...}
+                prediction = eyelid_result.get('prediction', '')
+                if prediction == 'single':
+                    result["eyelid_type"] = "single_lid"
+                elif prediction == 'double':
+                    result["eyelid_type"] = "double_lid"
+                
+            except Exception as e:
+                logging.error(f"Eyelid classification failed: {e}")
+        
+        return result
 
-# ============================================================================
-# MAIN FUNCTION - Production Ready
-# ============================================================================
 
-def predict_eyesshape(image_path: str) -> str:
+# Global service instance
+_eyes_service = None
+
+def get_eyes_service() -> EyesAnalysisService:
+    """Get or create the global eyes service instance"""
+    global _eyes_service
+    if _eyes_service is None:
+        _eyes_service = EyesAnalysisService()
+    return _eyes_service
+
+
+def predict_eyesshape(image_path: str) -> Dict[str, Any]:
     """
-    🚀 PRODUCTION: True parallel execution with real ML models
+    Predict comprehensive eye characteristics from an image.
+    
+    This function combines both Module 1 (eye geometry) and Module 2 (eyelid classification)
+    to provide a complete analysis of eye characteristics.
     
     Args:
         image_path: Path to the input image
         
     Returns:
-        Formatted Vietnamese string: "Hình dáng mắt: {eye_type}"
+        Dictionary containing 4 key attributes:
+        - eye_direction: Direction/orientation of eyes (from Module 1)
+        - eye_shape: Overall shape of the eyes (from Module 1)
+        - eye_spacing: Spacing between the eyes (from Module 1)  
+        - eyelid_type: Type of eyelid - single_lid/double_lid (from Module 2)
     """
-    start_time = time.time()
-    
     try:
-        logger.info(f"� Starting TRUE PARALLEL eye analysis for: {Path(image_path).name}")
-        
-        # Validate image path
-        if not Path(image_path).exists():
-            logger.error(f"❌ Image not found: {image_path}")
-            return "Hình dáng mắt: Unknown"
-        
-        # Execute Module 1 and Module 2 in TRUE PARALLEL with ThreadPoolExecutor
-        with ThreadPoolExecutor(max_workers=2, thread_name_prefix="EyeAnalysis") as executor:
-            logger.info("🎯 Submitting parallel tasks...")
-            
-            # Submit both tasks simultaneously for true parallel execution
-            future_geometry = executor.submit(analyze_eye_geometry_parallel, image_path)
-            future_eyelid = executor.submit(analyze_eyelid_parallel, image_path)
-            
-            # Get results
-            geometry_result = future_geometry.result(timeout=20)
-            eyelid_result = future_eyelid.result(timeout=20)
-        
-        # Extract attributes
-        eye_direction = geometry_result.get("eye_direction")
-        eye_size = geometry_result.get("eye_size")
-        eye_spacing = geometry_result.get("eye_spacing")
-        eyelid_type = eyelid_result.get("eyelid_type")
-        
-        logger.info(f"✅ Results: direction={eye_direction}, size={eye_size}, spacing={eye_spacing}, eyelid={eyelid_type}")
-        
-        # Map to Vietnamese eye type
-        if all(attr is not None for attr in [eye_direction, eye_size, eye_spacing, eyelid_type]):
-            mapper = get_eye_mapper()
-            eye_type = mapper.lookup_eye_type(eye_direction, eye_size, eye_spacing, eyelid_type)
-            logger.info(f"🎯 Mapped eye type: {eye_type}")
-        else:
-            eye_type = "Unknown"
-            logger.warning(f"⚠️ Missing attributes - analysis incomplete")
-        
-        processing_time = time.time() - start_time
-        logger.info(f"🚀 Analysis completed in {processing_time:.3f}s - Result: {eye_type}")
-        
-        return f"Hình dáng mắt: {eye_type}"
-        
+        service = get_eyes_service()
+        result = service.analyze_eyes(image_path)
+        return result
     except Exception as e:
-        processing_time = time.time() - start_time
-        logger.error(f"❌ Analysis failed after {processing_time:.3f}s: {e}")
-        return "Hình dáng mắt: Unknown"
-
-# ============================================================================
-# UTILITY FUNCTIONS
-# ============================================================================
-
-def get_service_health() -> Dict[str, Any]:
-    """Get service health status"""
-    try:
-        current_dir = Path(__file__).parent
-        
-        # Check essential files for parallel execution
-        json_mapping = current_dir / "eyes_service" / "config" / "eye_type_mapping.json"
-        module1_inference = current_dir / "eyes_service" / "module1_eye_geometry" / "src" / "inference.py"
-        module2_inference = current_dir / "eyes_service" / "module2_eyelid_classification" / "inference.py"
-        module2_checkpoint = current_dir / "eyes_service" / "module2_eyelid_classification" / "saved_models" / "eyelid_classifier_best.ckpt"
-        
+        logging.error(f"Error in comprehensive eye analysis: {e}")
         return {
-            "service_available": True,
-            "mapping_file_exists": json_mapping.exists(),
-            "module1_available": module1_inference.exists(),
-            "module2_available": module2_inference.exists(),
-            "checkpoint_available": module2_checkpoint.exists(),
-            "execution_mode": "PRODUCTION_READY_PARALLEL",
-            "fallback_mechanisms": False,
-            "real_models_only": True,
-            "dependency_injection": True,
-            "parallel_execution": True,
-            "architecture": "ThreadPoolExecutor + Dependency Injection + Real ML Models Only"
+            "eye_direction": None,
+            "eye_shape": None,
+            "eye_spacing": None,
+            "eyelid_type": None
         }
-        
-    except Exception as e:
-        return {
-            "service_available": False,
-            "error": str(e)
-        }
-
-def reset_service():
-    """Reset the global services (for testing)"""
-    global _module1_analyzer, _module2_classifier
-    _module1_analyzer = None
-    _module2_classifier = None
-    # Reset the singleton mapper
-    EyeTypeMapper._instance = None
-    logger.info("🔄 Eye service reset")
-
-# Backward compatibility function
-def lookup_eye_type(attributes: Dict[str, Optional[str]]) -> str:
-    """Lookup eye type from attributes dict (backward compatibility)"""
-    if not all(attr is not None for attr in attributes.values()):
-        return "Unknown"
-    
-    mapper = get_eye_mapper()
-    return mapper.lookup_eye_type(
-        attributes["eye_direction"],
-        attributes["eye_size"], 
-        attributes["eye_spacing"],
-        attributes["eyelid_type"]
-    )
-
-# Export the service status function for models/__init__.py
-get_service_status = get_service_health

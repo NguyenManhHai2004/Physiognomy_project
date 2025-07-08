@@ -1,0 +1,112 @@
+# MediaPipe configuration for face mesh landmark detection
+
+face_mesh:
+  # Detection parameters
+  max_num_faces: 1                    # Maximum number of faces to detect
+  refine_landmarks: true              # Enable landmark refinement around eyes/lips
+  min_detection_confidence: 0.5      # Minimum confidence for face detection
+  min_tracking_confidence: 0.5       # Minimum confidence for landmark tracking
+  
+  # Model complexity (0, 1, or 2)
+  # 0: Fastest, least accurate
+  # 1: Balanced speed/accuracy  
+  # 2: Most accurate, slowest
+  model_complexity: 1
+  
+  # Landmark subsets
+  enable_segmentation: false          # Disable face segmentation (not needed)
+  enable_attention: false             # Disable attention model (not needed)
+  
+  # Processing parameters
+  static_image_mode: true             # Process as static images (not video)
+  
+# Eye-specific landmark indices (MediaPipe 468-point model)
+landmark_indices:
+  # Left eye landmarks (viewer's perspective)
+  left_eye:
+    outline: [33, 7, 163, 144, 145, 153, 154, 155, 133, 173, 157, 158, 159, 160, 161, 246]
+    inner_corner: 133
+    outer_corner: 33
+    top_center: 159
+    bottom_center: 145
+    
+  # Right eye landmarks  
+  right_eye:
+    outline: [362, 382, 381, 380, 374, 373, 390, 249, 263, 466, 388, 387, 386, 385, 384, 398]
+    inner_corner: 362
+    outer_corner: 263
+    top_center: 386
+    bottom_center: 374
+    
+  # Face reference points for tilt correction
+  face_reference:
+    nose_tip: 1
+    left_mouth_corner: 61
+    right_mouth_corner: 291
+    chin_center: 18
+    forehead_center: 9
+    
+  # Face contour for width measurement
+  face_contour:
+    left_side: [172, 136, 150, 149, 176, 148, 152]
+    right_side: [397, 365, 379, 378, 400, 377, 376]
+
+# Quality control parameters
+quality_control:
+  # Minimum landmark quality scores
+  min_visibility: 0.5               # Minimum landmark visibility score
+  min_presence: 0.8                 # Minimum landmark presence score
+  
+  # Geometric validation
+  min_eye_width: 10                 # Minimum eye width in pixels
+  max_eye_width: 200                # Maximum eye width in pixels
+  min_inter_eye_distance: 20        # Minimum distance between eyes
+  max_inter_eye_distance: 300       # Maximum distance between eyes
+  
+  # Symmetry validation
+  max_eye_size_difference: 0.3      # Maximum relative size difference between eyes
+  max_vertical_offset: 20           # Maximum vertical offset between eyes (pixels)
+  
+# Preprocessing parameters
+preprocessing:
+  # Image size constraints
+  min_image_width: 100              # Minimum image width
+  min_image_height: 100             # Minimum image height
+  max_image_width: 2000             # Maximum image width (for performance)
+  max_image_height: 2000            # Maximum image height (for performance)
+  
+  # Auto-resize parameters
+  auto_resize: true                 # Automatically resize large images
+  target_face_size: 300             # Target face size for processing
+  
+  # Enhancement parameters
+  enhance_contrast: false           # Apply contrast enhancement
+  denoise: false                    # Apply denoising
+  
+# Performance settings
+performance:
+  # Threading
+  use_gpu: false                    # Use GPU acceleration (if available)
+  num_threads: 1                    # Number of processing threads
+  
+  # Caching
+  cache_models: true                # Cache loaded models
+  cache_size_mb: 100                # Model cache size in MB
+  
+  # Timeout settings
+  max_processing_time: 10.0         # Maximum processing time per image (seconds)
+  
+# Debug settings
+debug:
+  # Visualization options
+  draw_landmarks: true              # Draw all landmarks in debug mode
+  draw_connections: true            # Draw landmark connections
+  draw_eye_regions: true            # Highlight eye regions
+  
+  # Output options
+  save_intermediate: false          # Save intermediate processing steps
+  save_failed_detections: true      # Save images where detection failed
+  
+  # Logging
+  log_landmark_quality: false       # Log individual landmark quality scores
+  log_processing_time: true         # Log processing times
