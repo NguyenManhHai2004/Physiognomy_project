@@ -3,8 +3,8 @@
 
 # def enhance_prediction_with_gemini(faceshape_result, lipshape_result, noseshape_result, foreheadshape_result, eyesshape_result):
 #     # URL Gemini API
-#     gemini_api_url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent"
-#     gemini_api_key = "AIzaSyCvM5krjNNYdPs_l7L0CvGZ4UDbQBqw01U"  
+#     gemini_api_url = ""
+#     gemini_api_key = ""  
 #     prompt = f"""
 #     Dựa vào kết quả feature của khuôn mặt dưới đây:
 #     {faceshape_result}
@@ -54,8 +54,8 @@ import requests
 import json
 
 def enhance_prediction_with_gemini(faceshape_result, lipshape_result, noseshape_result, foreheadshape_result, eyesshape_result):
-    gemini_api_url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent"
-    gemini_api_key = "AIzaSyCvM5krjNNYdPs_l7L0CvGZ4UDbQBqw01U"  # 🔐 Đổi API Key ở file .env nếu dùng production
+    gemini_api_url = ""
+    gemini_api_key = ""  # Đổi API Key ở file .env nếu dùng production
 
     prompt = f"""
     Dưới đây là các đặc điểm khuôn mặt của một người:
