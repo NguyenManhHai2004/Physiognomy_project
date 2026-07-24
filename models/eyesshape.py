@@ -165,3 +165,4 @@ def predict_eyesshape(image_path: str) -> Dict[str, Any]:
             "eye_spacing": None,
             "eyelid_type": None
         }
+
